@@ -11,7 +11,8 @@
 <link rel="preload" as="image" href="img/fond.jpg">
 <link rel="stylesheet" href="css/commun.css?v=20261014-segments">
 <style>nav.principal .item > a.nav-pictogramme{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding-inline:10px}nav.principal .nav-pictogramme svg{display:block;flex-shrink:0}@media(min-width:1101px){nav.principal{grid-template-columns:40px .85fr 1.1fr 1.1fr 1.3fr 1.1fr .8fr 100px}}
-#fonds .video-fond-accueil{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s ease;pointer-events:none}
+#fonds .calque-video-accueil{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max(100%,150.0938dvh);aspect-ratio:1600/1066;pointer-events:none}
+#fonds .video-fond-accueil{display:block;position:absolute;bottom:0;left:0;width:100%;height:auto;aspect-ratio:1600/618;mask-image:linear-gradient(transparent,#000 8%);opacity:0;transition:opacity .25s ease;pointer-events:none}
 #fonds .video-fond-accueil.pret{opacity:1}
 #accueil .commande-animation{position:absolute;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vh,28px);z-index:1;min-height:44px;padding:8px 12px;border:1px solid rgba(255,255,255,.55);border-radius:8px;background:rgba(10,34,46,.74);color:#fff;font:600 12px Inter,system-ui,sans-serif;cursor:pointer}
 #accueil .commande-animation:hover{background:#0a222e}
@@ -193,8 +194,12 @@ function synchroniserAnimationAccueil(){
     videoAccueil.classList.remove('pret');
     actualiserCommandeAnimation();
    });
-   videoAccueil.src = 'img/port-de-corail-anime.mp4';
-   couche.append(videoAccueil);
+   // The top of the image remains the original photograph. The video supplies only its animated lower part.
+   videoAccueil.src = 'img/port-de-corail-hd.mp4';
+   const calque = document.createElement('span');
+   calque.className = 'calque-video-accueil';
+   calque.append(videoAccueil);
+   couche.append(calque);
   }
   if(videoAccueil.paused) videoAccueil.play().catch(()=>{});
  }else{
