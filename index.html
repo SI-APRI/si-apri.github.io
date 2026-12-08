@@ -10,7 +10,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/fond.jpg">
 <link rel="stylesheet" href="css/commun.css?v=20261014-segments">
-<style>nav.principal .item > a.nav-pictogramme{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding-inline:10px}nav.principal .nav-pictogramme svg{display:block;flex-shrink:0}@media(min-width:1101px){nav.principal{grid-template-columns:40px .85fr 1.1fr 1.1fr 1.3fr 1.1fr .8fr 100px}}</style>
+<style>nav.principal .item > a.nav-pictogramme{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding-inline:10px}nav.principal .nav-pictogramme svg{display:block;flex-shrink:0}@media(min-width:1101px){nav.principal{grid-template-columns:40px .85fr 1.1fr 1.1fr 1.3fr 1.1fr .8fr 100px}}
+#fonds .video-fond-accueil{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s ease;pointer-events:none}
+#fonds .video-fond-accueil.pret{opacity:1}
+#accueil .commande-animation{position:absolute;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vh,28px);z-index:1;min-height:44px;padding:8px 12px;border:1px solid rgba(255,255,255,.55);border-radius:8px;background:rgba(10,34,46,.74);color:#fff;font:600 12px Inter,system-ui,sans-serif;cursor:pointer}
+#accueil .commande-animation:hover{background:#0a222e}
+@media(prefers-reduced-motion:reduce){#fonds .video-fond-accueil,#accueil .commande-animation{display:none}}
+</style>
 </head>
 <body>
 <a class="saut-contenu" href="#contenu-principal" data-t="saut">Aller au contenu</a>
@@ -39,6 +45,7 @@
   <a class="cta" href="#resultats" data-t="cta">Explorer les résultats</a>
  </div>
  <a class="fleche" href="#territoire"><span class="fleche-label" data-t="vers-territoire">Territoire</span><span class="fleche-trait" aria-hidden="true"></span></a>
+ <button type="button" class="commande-animation" hidden>Pause</button>
 </section>
 <section id="territoire" class="page"><div class="carte-page" id="contenu-territoire"><div class="chargement" data-t="charge">Chargement…</div></div>
  <a class="fleche suivant" href="#cadre"><span class="fleche-sur" data-t="a-suivre">À suivre</span><span class="fleche-label" data-t="vers-cadre">Cadre de résilience</span><span class="fleche-trait" aria-hidden="true"></span></a></section>
@@ -148,12 +155,71 @@ document.querySelectorAll('section.page').forEach(sec=>{
 
 const couches = {};
 let fondActif = null;
+const mouvementReduit = matchMedia('(prefers-reduced-motion: reduce)');
+const commandeAnimation = document.querySelector('.commande-animation');
+const textesAnimation = {
+ fr:['Pause','Lire','Mettre l’animation en pause','Lire l’animation'],
+ en:['Pause','Play','Pause the animation','Play the animation'],
+ es:['Pausa','Reproducir','Pausar la animación','Reproducir la animación'],
+ ht:['Poz','Jwe','Mete animasyon an sou poz','Jwe animasyon an']
+};
+let videoAccueil;
+let animationSuspendue = false;
+
+function actualiserCommandeAnimation(){
+ const [pause, lire, pauseComplete, lireComplete] = textesAnimation[apri.lang] || textesAnimation.fr;
+ commandeAnimation.textContent = animationSuspendue ? lire : pause;
+ commandeAnimation.setAttribute('aria-label', animationSuspendue ? lireComplete : pauseComplete);
+ commandeAnimation.hidden = fondActif !== FONDS.accueil || mouvementReduit.matches || !videoAccueil?.classList.contains('pret');
+}
+
+function synchroniserAnimationAccueil(){
+ const accueil = fondActif === FONDS.accueil && !mouvementReduit.matches && !document.hidden;
+ if(accueil && !animationSuspendue){
+  if(!videoAccueil){
+   const couche = couches[FONDS.accueil];
+   if(!couche) return;
+   videoAccueil = document.createElement('video');
+   videoAccueil.className = 'video-fond-accueil';
+   videoAccueil.muted = true;
+   videoAccueil.loop = true;
+   videoAccueil.playsInline = true;
+   videoAccueil.setAttribute('aria-hidden','true');
+   videoAccueil.addEventListener('playing', ()=>{
+    videoAccueil.classList.add('pret');
+    actualiserCommandeAnimation();
+   });
+   videoAccueil.addEventListener('error', ()=>{
+    videoAccueil.classList.remove('pret');
+    actualiserCommandeAnimation();
+   });
+   videoAccueil.src = 'img/port-de-corail-anime.mp4';
+   couche.append(videoAccueil);
+  }
+  if(videoAccueil.paused) videoAccueil.play().catch(()=>{});
+ }else{
+  videoAccueil?.pause();
+ }
+ actualiserCommandeAnimation();
+}
+commandeAnimation.addEventListener('click', ()=>{
+ animationSuspendue = !animationSuspendue;
+ synchroniserAnimationAccueil();
+});
+mouvementReduit.addEventListener('change', synchroniserAnimationAccueil);
+document.addEventListener('visibilitychange', synchroniserAnimationAccueil);
+
 function changerFond(id){
  const url = FONDS[id] || FONDS.accueil;
  if(url===fondActif) return;
  fondActif = url;
+ synchroniserAnimationAccueil();
  let c = couches[url];
- const montrer = ()=>{ if(fondActif!==url) return; fonds.querySelectorAll('div').forEach(d=>d.classList.toggle('visible', d===c)); };
+ const montrer = ()=>{
+  if(fondActif!==url) return;
+  fonds.querySelectorAll('div').forEach(d=>d.classList.toggle('visible', d===c));
+  synchroniserAnimationAccueil();
+ };
  if(c){ montrer(); return; }
  c = couches[url] = document.createElement('div');
  fonds.append(c);
@@ -216,6 +282,7 @@ async function langue(l){
  nav.setAttribute('aria-label', apri.t('Navigation','Navigation'));
  document.querySelector('.langue').setAttribute('aria-label', apri.t('Langue','Language'));
  construireNav(); ajuster();
+ actualiserCommandeAnimation();
  traduireTout(document.body);
 }
 // Safety net for Spanish and Creole: any text or label drawn by a module that skipped the
