@@ -14,14 +14,16 @@ export function feuille(href){
   document.head.append(Object.assign(document.createElement('link'), {rel:'stylesheet', href}));
 }
 
-let _d = null;
+const fichesParLangue = new Map();
 /** fiches.json, plus derived lookups */
 export async function donnees(apri){
- if(_d) return _d;
- const d = await apri.donnees('data/fiches/fiches.json');
- d.parLevier = Object.fromEntries(d.fiches.map(f => [f.levier, f]));
- _d = d;
- return d;
+ const langue = apri.lang;
+ if(!fichesParLangue.has(langue)){
+  fichesParLangue.set(langue, apri.donnees('data/fiches/fiches.json').then(d => ({
+   ...d, parLevier: Object.fromEntries(d.fiches.map(f => [f.levier, f])),
+  })));
+ }
+ return fichesParLangue.get(langue);
 }
 
 /** a text of the module, in the current language, with {x} replaced */

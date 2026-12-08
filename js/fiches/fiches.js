@@ -112,10 +112,18 @@ function cible(el, apri, d, code, r){
 
  // integrated packages
  const paq = r.paquets || [];
+ const libellesSimulation = {
+  fr: ['Écart simulé pour l’indicateur', 'Écart simulé pour l’indice APRI', 'Leviers présents dans les deux types de boucles', 'Ces leviers appartiennent à la fois à une boucle renforçante et à une boucle équilibrante.'],
+  en: ['Simulated change in the indicator', 'Simulated change in the APRI index', 'Levers in both types of loop', 'These levers are part of both a reinforcing and a balancing loop.'],
+  es: ['Variación simulada del indicador', 'Variación simulada del índice APRI', 'Opciones presentes en ambos tipos de bucle', 'Estas opciones forman parte de un bucle de refuerzo y de uno de equilibrio.'],
+  ht: ['Chanjman modèl la bay pou endikatè a', 'Chanjman modèl la bay pou endis APRI a', 'Aksyon ki nan toude kalite bouk yo', 'Aksyon sa yo nan yon bouk ki ranfòse ak nan yon bouk ki balanse.'],
+ };
+ const [ecartCible, ecartIndice, titreBoucles, texteBoucles] = libellesSimulation[apri.lang] ?? libellesSimulation.fr;
  if(paq.some(p => !p.vide)){
   el.append(apri.h(`<div><div class="fi-lab" style="margin-top:26px">${e(t('int_paq_t'))}</div><p class="fi-x">${e(t('int_paq_x'))}</p></div>`));
   for(const p of paq){
-   const ti = e(t('int_paq_' + p.code + '_t')), xx = e(t('int_paq_' + p.code + '_x'));
+   const ti = e(p.code === 'bascule' ? titreBoucles : t('int_paq_' + p.code + '_t'));
+   const xx = e(p.code === 'bascule' ? texteBoucles : t('int_paq_' + p.code + '_x'));
    if(p.vide){
     el.append(apri.h(`<div class="fi-paq fi-paq-vide"><div class="fi-paq-t">${ti}</div><div class="fi-paq-x">${xx}</div><div class="fi-paq-x" style="margin:0">${e(t('int_paq_vide'))}</div></div>`));
     continue;
@@ -124,8 +132,8 @@ function cible(el, apri, d, code, r){
    el.append(apri.h(`<div class="fi-paq"><div class="fi-paq-t">${ti}</div><div class="fi-paq-x">${xx}</div>
     <div class="fi-paq-l">${p.cases.map(c => `<span class="fi-paq-c">${e(libelle(apri, d, c))}</span>`).join('')}</div>
     <div class="fi-nums">
-     <div>${e(t('int_paq_effet'))}<b>${fmt(apri, p.ensemble, 2, true)}</b></div>
-     <div>${e(t('int_paq_indice'))}<b>${fmt(apri, p.indice, 3, true)}</b></div>
+     <div>${e(ecartCible)}<b>${fmt(apri, p.ensemble, 2, true)}</b></div>
+     <div>${e(ecartIndice)}<b>${fmt(apri, p.indice, 2, true)}</b></div>
      <div>${e(t('int_paq_touchees'))}<b>${p.touchees}</b></div></div>${rec}</div>`));
   }
   el.append(apri.h(`<p class="note">${e(t('int_paq_note'))}</p>`));
