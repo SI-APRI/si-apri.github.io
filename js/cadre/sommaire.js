@@ -163,15 +163,15 @@ export function rendreSommaire(el, apri){
   const titre=el.querySelector('h2');
   titre.tabIndex=-1;
   titre.focus({preventScroll:true});
-  if(entree.matches(':hover') && !entree.classList.contains('cs-navigation-fermee')){
-   entree.classList.add('cs-navigation-fermee');
-   const rouvrir=()=>{
-    entree.classList.remove('cs-navigation-fermee');
-    entree.removeEventListener('pointerleave',rouvrir);
-    entree.removeEventListener('focusin',rouvrir);
-   };
-   entree.addEventListener('pointerleave',rouvrir);
-   entree.addEventListener('focusin',rouvrir);
-  }
+ }
+ if(entree?.matches(':hover') && !entree.classList.contains('cs-navigation-fermee')){
+  entree.classList.add('cs-navigation-fermee');
+  const rouvrir=()=>{
+   entree.classList.remove('cs-navigation-fermee');
+   entree.removeEventListener('pointerleave',rouvrir);
+   entree.removeEventListener('focusin',rouvrir);
+  };
+  entree.addEventListener('pointerleave',rouvrir);
+  entree.addEventListener('focusin',rouvrir);
  }
 }
