@@ -7,7 +7,7 @@ const D = 'data/resultats/scores/';
 const REGISTRES = [['section','ex_ax_section'],['sexe','ex_ax_sexe'],['age','ex_ax_age'],['richesse','ex_ax_richesse'],['paysage','ex_ax_paysage']];
 const FILTRES = [['section','ex_f_section'],['sexe','ex_ax_sexe'],['age','ex_ax_age'],['richesse','ex_ax_richesse'],['paysage','ex_f_paysage']];
 
-const etat0 = ()=>({dim:undefined, ind:null, dims:[{axe:'section', cats:null}], F:{section:null, sexe:[], age:[], richesse:[], paysage:[]},
+const etat0 = ()=>({dim:null, ind:null, dims:[{axe:'section', cats:null}], F:{section:null, sexe:[], age:[], richesse:[], paysage:[]},
  cmp:{}, mode:'actuel', forme:'barres', k:5, kEc:5, ouvF:false, ouvC:false});
 let S = etat0();
 let tour = 0;
@@ -34,7 +34,6 @@ export default async function render(el, apri){
  O.textes(meta.textes);
  const {T, esc, L} = O;
  const G = creer(meta);
- if(S.dim === undefined) S.dim = meta.dims.find(d => d.n_ind)?.code ?? null;
  const lib = v => L(meta.valeurs[v]) || v;
  const nomInd = i => L(i.nom);
  const nomDim = c => L(meta.dims.find(d=>d.code===c).nom);
@@ -52,11 +51,11 @@ export default async function render(el, apri){
 
  // ---- what is measured
  const zq = document.createElement('div'); zq.className='sc-rangee sc-q'; racine.append(zq);
- zq.append(O.select({libelle:T('ex_s_dim'), opts:[[null, apri.t('Toutes les dimensions', 'All dimensions')], ...meta.dims.map(d=>[d.code, L(d.nom)])], valeur:S.dim,
+ zq.append(O.select({libelle:T('ex_s_dim'), opts:[[null, T('ex_s_toutes')], ...meta.dims.map(d=>[d.code, L(d.nom)])], valeur:S.dim,
   surChange:v=>{ S.dim=v; S.ind=null; redessiner(); }}));
  const visibles = inds.filter(x=>S.dim==null || x.dim===S.dim);
  zq.append(O.select({libelle:T('ex_s_ind'), cls:'large',
-  opts:[[null, S.dim ? T('ex_s_tous_i') : apri.t('Choisir un indicateur', 'Choose an indicator')], ...visibles.map(x=>[x.id, S.dim ? nomInd(x) : `${nomDim(x.dim)} · ${nomInd(x)}`])],
+  opts:[[null, T(S.dim ? 'ex_s_tous_i' : 'ex_s_tous_i0')], ...visibles.map(x=>[x.id, S.dim ? nomInd(x) : `${nomDim(x.dim)} · ${nomInd(x)}`])],
   valeur:S.ind, surChange:v=>{ S.ind=v; redessiner(); }}));
 
  // ---- projection (breakdown criteria)

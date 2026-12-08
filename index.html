@@ -3,17 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>APRI · Résilience des paysages en Haïti</title>
-<meta name="description" content="Explorez les résultats de l’étude du PNUE sur la résilience des paysages dans le Sud et la Grand’Anse, en Haïti.">
+<title>APRI · Système d'information sur la résilience des paysages | Haïti</title>
+<meta name="description" content="APRI, le système d'information du PNUE sur la résilience des paysages dans le Sud et la Grand'Anse, Haïti.">
 <link rel="icon" href="img/apri.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/fond.jpg">
 <link rel="stylesheet" href="css/commun.css?v=20261014-segments">
-<link rel="stylesheet" href="css/observatoire.css">
-<script type="module" src="js/observatoire.js"></script>
+<style>nav.principal .item > a.nav-pictogramme{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding-inline:10px}nav.principal .nav-pictogramme svg{display:block;flex-shrink:0}@media(min-width:1101px){nav.principal{grid-template-columns:40px .85fr 1.1fr 1.1fr 1.3fr 1.1fr .8fr 100px}}</style>
 </head>
-<body class="observatoire">
+<body>
 <a class="saut-contenu" href="#contenu-principal" data-t="saut">Aller au contenu</a>
 <header>
  <a class="marque" href="#accueil">
@@ -23,135 +22,253 @@
   <img class="unep" src="img/unep.png" alt="UNEP">
  </a>
  <button class="menu" aria-label="Menu" aria-controls="navigation-principale" aria-expanded="false">☰</button>
- <nav id="navigation-principale" class="principal" aria-label="Navigation principale" data-label="navigation">
-  <a href="#resultats" data-t="resultats">Résultats</a>
-  <a href="#territoire" data-t="territoire">Carte</a>
-  <a href="#fiches" data-t="fiches">Interventions</a>
-  <a href="#cadre" data-t="cadre">Méthode</a>
-  <a href="#ressources" data-t="ressources">Ressources</a>
- </nav>
- <div class="langue" role="group" aria-label="Langue" data-label="langue">
+ <nav id="navigation-principale" class="principal" aria-label="Navigation"></nav>
+ <div class="langue" role="group" aria-label="Langue">
   <button data-l="fr" aria-pressed="true" title="Français">FR</button><button data-l="en" aria-pressed="false" title="English">EN</button><button data-l="es" aria-pressed="false" title="Español">ES</button><button data-l="ht" aria-pressed="false" title="Kreyòl ayisyen">KR</button>
  </div>
 </header>
 
+<div id="fonds" aria-hidden="true"></div>
+<div id="points"></div>
+
 <main id="contenu-principal" tabindex="-1">
-<section id="accueil" aria-labelledby="titre-accueil">
- <div class="accueil-intro">
-  <div class="accueil-texte">
-   <p class="territoire-label" data-t="lieu">Haïti · Sud et Grand’Anse</p>
-   <h1 id="titre-accueil" data-t="titre">Résilience des paysages en Haïti</h1>
-   <p class="accroche" data-t="accroche">Découvrez ce qui fragilise les sections communales étudiées et les pistes d’action qui ressortent du diagnostic.</p>
-   <div class="actions">
-    <a class="action action-principale" href="#resultats" data-t="voir-resultats">Explorer les résultats</a>
-    <a class="action" href="#territoire" data-t="voir-carte">Voir la carte</a>
-   </div>
-  </div>
-  <figure class="accueil-photo">
-   <img src="img/fond.jpg" alt="" fetchpriority="high">
-   <figcaption data-t="photo">Port de Corail, Grand’Anse</figcaption>
-  </figure>
+<section id="accueil">
+ <div>
+  <h1 data-t="titre">Observatoire de la résilience</h1>
+  <p data-t="accroche">Le système d'information APRI sur la résilience des paysages.</p>
+  <a class="cta" href="#resultats" data-t="cta">Explorer les résultats</a>
  </div>
- <div class="entrees" role="group" aria-label="Explorer APRI" data-label="entrees">
-  <a href="#resultats"><strong data-t="entree-resultats">Consulter les scores</strong><span data-t="desc-resultats">Comparez les sections communales selon sept dimensions de la résilience.</span></a>
-  <a href="#fiches"><strong data-t="entree-fiches">Trouver des pistes d’action</strong><span data-t="desc-fiches">Partez d’un problème concret et examinez les leviers proposés.</span></a>
-  <a href="#cadre"><strong data-t="entree-cadre">Comprendre les scores</strong><span data-t="desc-cadre">Retrouvez les sources, les barèmes et la méthode de calcul.</span></a>
- </div>
+ <a class="fleche" href="#territoire"><span class="fleche-label" data-t="vers-territoire">Territoire</span><span class="fleche-trait" aria-hidden="true"></span></a>
 </section>
-<section id="resultats" class="page" aria-labelledby="titre-resultats" hidden>
- <div class="page-intro">
-  <h1 id="titre-resultats" data-t="resultats">Résultats</h1>
-  <p data-t="resultats-intro">Consultez les scores par section communale ou ouvrez les outils d’analyse.</p>
-  
-  
- </div>
- <nav class="navigation-resultats" aria-label="Vues des résultats" data-label="vues">
-  <a href="#resultats" data-vue="apercu" data-t="apercu">Portrait territorial</a>
-  <a href="#resultats/scores" data-vue="analyse" data-t="analyse">Analyse détaillée</a>
- </nav>
- <div id="portrait-territorial" class="carte-page" hidden></div>
- <div id="contenu-resultats" class="carte-page"><div class="chargement" role="status" data-t="charge">Chargement…</div></div>
-</section>
-<section id="territoire" class="page" aria-labelledby="titre-territoire" hidden>
- <div class="page-intro">
-  <h1 id="titre-territoire" data-t="territoire">Carte</h1>
-  <p data-t="territoire-intro">Situez les sections communales étudiées dans le Sud et la Grand’Anse.</p>
-  
-  
- </div>
- 
- <div id="contenu-territoire" class="carte-page"><div class="chargement" role="status" data-t="charge">Chargement…</div></div>
-</section>
-<section id="fiches" class="page" aria-labelledby="titre-fiches" hidden>
- <div class="page-intro">
-  <h1 id="titre-fiches" data-t="fiches">Interventions</h1>
-  <p data-t="fiches-intro">Cherchez des pistes d’intervention à partir d’un besoin, d’un thème ou d’un indicateur.</p>
-  
-  <a href="#boucles/methode" data-t="voir-modele">Ouvrir le modèle de simulation</a>
- </div>
- 
- <div id="contenu-fiches" class="carte-page"><div class="chargement" role="status" data-t="charge">Chargement…</div></div>
-</section>
-<section id="cadre" class="page" aria-labelledby="titre-cadre" hidden>
- <div class="page-intro">
-  <h1 id="titre-cadre" data-t="cadre">Méthode</h1>
-  <p data-t="cadre-intro">Comprenez ce que mesure APRI et comment les scores sont calculés.</p>
-  <a href="#boucles/methode" data-t="voir-modele">Ouvrir le modèle de simulation</a>
-  
- </div>
- 
- <div id="contenu-cadre" class="carte-page"><div class="chargement" role="status" data-t="charge">Chargement…</div></div>
-</section>
-<section id="boucles" class="page" aria-labelledby="titre-boucles" hidden>
- <div class="page-intro">
-  <h1 id="titre-boucles" data-t="boucles">Modèle de simulation</h1>
-  <p data-t="boucles-intro">Explorez les relations entre variables et testez des scénarios.</p>
-  
-  
- </div>
- 
- <div id="contenu-boucles" class="carte-page"><div class="chargement" role="status" data-t="charge">Chargement…</div></div>
-</section>
-<section id="ressources" class="page" aria-labelledby="titre-ressources" hidden>
- <div class="page-intro">
-  <h1 id="titre-ressources" data-t="ressources">Ressources</h1>
-  <p data-t="ressources-intro">Consultez les fichiers de résultats et les modalités d’accès aux données.</p>
-  
-  
- </div>
- 
- <div id="contenu-ressources" class="carte-page"><div class="chargement" role="status" data-t="charge">Chargement…</div></div>
-</section>
-<section id="apropos" class="page" aria-labelledby="titre-apropos" hidden>
- <div class="page-intro">
-  <h1 id="titre-apropos" data-t="apropos">À propos</h1>
-  
-  
-  
- </div>
- 
- <div id="contenu-apropos" class="carte-page"><div class="chargement" role="status" data-t="charge">Chargement…</div></div>
-</section>
-<section id="contact" class="page" aria-labelledby="titre-contact" hidden>
- <div class="page-intro">
-  <h1 id="titre-contact" data-t="contact">Contact</h1>
-  
-  
-  
- </div>
- 
- <div id="contenu-contact" class="carte-page"><div class="chargement" role="status" data-t="charge">Chargement…</div></div>
-</section>
-<noscript><p class="avis">Activez JavaScript pour consulter les cartes et les résultats interactifs.</p></noscript>
+<section id="territoire" class="page"><div class="carte-page" id="contenu-territoire"><div class="chargement" data-t="charge">Chargement…</div></div>
+ <a class="fleche suivant" href="#cadre"><span class="fleche-sur" data-t="a-suivre">À suivre</span><span class="fleche-label" data-t="vers-cadre">Cadre de résilience</span><span class="fleche-trait" aria-hidden="true"></span></a></section>
+<section id="cadre" class="page"><div class="carte-page" id="contenu-cadre"><div class="chargement" data-t="charge">Chargement…</div></div>
+ <a class="fleche suivant" href="#resultats"><span class="fleche-sur" data-t="a-suivre">À suivre</span><span class="fleche-label" data-t="vers-resultats">Résultats</span><span class="fleche-trait" aria-hidden="true"></span></a></section>
+<section id="resultats" class="page"><div class="carte-page" id="contenu-resultats"><div class="chargement" data-t="charge">Chargement…</div></div>
+ <a class="fleche suivant" href="#boucles"><span class="fleche-sur" data-t="a-suivre">À suivre</span><span class="fleche-label" data-t="vers-boucles">Boucles de rétroaction</span><span class="fleche-trait" aria-hidden="true"></span></a></section>
+<section id="boucles" class="page"><div class="carte-page" id="contenu-boucles"><div class="chargement" data-t="charge">Chargement…</div></div>
+ <a class="fleche suivant" href="#fiches"><span class="fleche-sur" data-t="a-suivre">À suivre</span><span class="fleche-label" data-t="vers-fiches">Fiches d'intervention</span><span class="fleche-trait" aria-hidden="true"></span></a></section>
+<section id="fiches" class="page"><div class="carte-page" id="contenu-fiches"><div class="chargement" data-t="charge">Chargement…</div></div>
+ <a class="fleche suivant" href="#ressources"><span class="fleche-sur" data-t="a-suivre">À suivre</span><span class="fleche-label" data-t="vers-ressources">Ressources</span><span class="fleche-trait" aria-hidden="true"></span></a></section>
+<section id="ressources" class="page"><div class="carte-page" id="contenu-ressources"><div class="chargement" data-t="charge">Chargement…</div></div>
+ <a class="fleche suivant" href="#apropos"><span class="fleche-sur" data-t="a-suivre">À suivre</span><span class="fleche-label" data-t="vers-apropos">À propos</span><span class="fleche-trait" aria-hidden="true"></span></a></section>
+<section id="apropos" class="page"><div class="carte-page" id="contenu-apropos"><div class="chargement" data-t="charge">Chargement…</div></div>
+ <a class="fleche suivant" href="#contact"><span class="fleche-sur" data-t="a-suivre">À suivre</span><span class="fleche-label" data-t="vers-contact">Contact</span><span class="fleche-trait" aria-hidden="true"></span></a></section>
+<section id="contact" class="page"><div class="carte-page" id="contenu-contact"><div class="chargement" data-t="charge">Chargement…</div></div></section>
 </main>
 
 <footer>
- <span data-t="pied">APRI · Programme des Nations Unies pour l’environnement, Haïti</span>
- <nav aria-label="Informations" data-label="informations">
-  <a href="#apropos" data-t="apropos">À propos</a>
-  <a href="#contact" data-t="contact">Contact</a>
-  <a href="enriquillo.html" data-t="enriquillo">Projet Enriquillo</a>
- </nav>
+ <span data-t="pied">© PNUE Haïti · APRI, Approche intégrée des paysages résilients.</span>
+ <span><a href="#apropos" data-t="f_apropos">À propos</a> · <a href="#contact" data-t="f_contact">Contact</a></span>
 </footer>
+
+<script type="module">
+import {apri, SECTIONS, charger, changerLangue, appliquerHash, menus, traduire} from './js/apri.js';
+
+const TXT = {en:{saut:'Skip to content',sous:'Information System (IS)',titre:'Resilience Observatory',accroche:'The APRI information system for landscape resilience.',
+ cta:'Explore the results','vers-territoire':'Territory',charge:'Loading…',
+ 'a-suivre':'Up next','vers-cadre':'Resilience Framework','vers-resultats':'Results','vers-boucles':'Feedback Loops','vers-fiches':'Intervention Profiles','vers-ressources':'Resources','vers-apropos':'About','vers-contact':'Contact',
+ pied:'© UNEP Haiti · APRI, Integrated Resilient Landscape Approach.',f_apropos:'About',f_contact:'Contact',accueil:'Home'},
+ es:{saut:'Saltar al contenido',sous:'Sistema de información (SI)',titre:'Observatorio de la resiliencia',accroche:'El sistema de información APRI sobre la resiliencia de los paisajes.',
+ cta:'Explorar los resultados','vers-territoire':'Territorio',charge:'Cargando…',
+ 'a-suivre':'A continuación','vers-cadre':'Marco de resiliencia','vers-resultats':'Resultados','vers-boucles':'Bucles de retroalimentación','vers-fiches':'Fichas de intervención','vers-ressources':'Recursos','vers-apropos':'Acerca de','vers-contact':'Contacto',
+ pied:'© PNUMA Haití · APRI, Enfoque integrado de paisajes resilientes.',f_apropos:'Acerca de',f_contact:'Contacto',accueil:'Inicio'},
+ ht:{saut:'Ale nan kontni an',sous:'Sistèm enfòmasyon (SI)',titre:'Obsèvatwa rezilyans',accroche:'Sistèm enfòmasyon APRI sou rezilyans peyizaj yo.',
+ cta:'Eksplore rezilta yo','vers-territoire':'Teritwa a',charge:'Chajman…',
+ 'a-suivre':'Apre sa','vers-cadre':'Kad rezilyans','vers-resultats':'Rezilta yo','vers-boucles':'Bouk retwoaksyon','vers-fiches':'Fich entèvansyon','vers-ressources':'Resous','vers-apropos':'Konsènan','vers-contact':'Kontak',
+ pied:'© PNUE Ayiti · APRI, Apwòch entegre pou peyizaj ki rezilyan.',f_apropos:'Konsènan',f_contact:'Kontak',accueil:'Akèy'}};
+const FR = {accueil:'Accueil'}; document.querySelectorAll('[data-t]').forEach(e=>FR[e.dataset.t]=e.textContent); TXT.fr=FR;
+
+// navigation with sub-menus read from the section modules
+const nav = document.querySelector('nav.principal');
+const ONGLETS = await menus();
+function construireNav(){
+ const l = apri.lang;
+ const items = [{id:'accueil', fr:FR.accueil, en:TXT.en.accueil, es:TXT.es.accueil, ht:TXT.ht.accueil}, ...SECTIONS.filter(s=>!s.menu)];
+ nav.innerHTML = '';
+ for(const s of items){
+  const sous = [...(ONGLETS[s.id]||[]).map(o=>({href:'#'+s.id+'/'+o.id, t:apri.t(o.fr,o.en), d:apri.t(o.dfr,o.den)})),
+               ...SECTIONS.filter(x=>x.menu===s.id).map(x=>({href:'#'+x.id, t:apri.t(x.fr,x.en)}))];
+  const div = document.createElement('div'); div.className='item'+(sous.length?' a-sous':''); div.dataset.sec=s.id;
+  div.innerHTML = `<a href="#${s.id}">${apri.esc(s[l] ?? apri.t(s.fr,s.en))}</a>`+
+   (sous.length?`<div class="sous">${sous.map(x=>`<a href="${x.href}">${apri.esc(x.t)}${x.d?`<small>${apri.esc(x.d)}</small>`:''}</a>`).join('')}</div>`:'');
+  nav.append(div);
+ }
+ const projet=document.createElement('div'); projet.className='item'; projet.innerHTML='<a href="enriquillo.html">'+(l==='fr'?'Projet Enriquillo':l==='es'?'Proyecto Enriquillo':l==='ht'?'Pwojè Enriquillo':'Enriquillo Project')+'</a>'; nav.append(projet);
+
+ const iconLinks=[
+  [nav.querySelector('[data-sec="accueil"] > a'),FR.accueil&& (TXT[l]?.accueil||FR.accueil),'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>'],
+  [projet.querySelector('a'),(l==='fr'?'Projet Enriquillo':l==='es'?'Proyecto Enriquillo':l==='ht'?'Pwojè Enriquillo':'Enriquillo Project'),'<path d="m2 18 7-11 5 7 3-4 5 8M3 21h18"/><circle cx="17" cy="5" r="2"/>']
+ ];
+ iconLinks.forEach(([a,label,shape])=>{a.classList.add('nav-pictogramme');a.setAttribute('aria-label',label);a.title=label;a.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+shape+'</svg>';});
+ const projectLink=projet.querySelector('a');projectLink.classList.remove('nav-pictogramme');projectLink.textContent=(l==='fr'?'Projet Enriquillo':l==='es'?'Proyecto Enriquillo':l==='ht'?'Pwojè Enriquillo':'Enriquillo Project');projectLink.title=(l==='fr'?'Projet Enriquillo':l==='es'?'Proyecto Enriquillo':l==='ht'?'Pwojè Enriquillo':'Enriquillo Project');projectLink.setAttribute('aria-label',(l==='fr'?'Projet Enriquillo':l==='es'?'Proyecto Enriquillo':l==='ht'?'Pwojè Enriquillo':'Enriquillo Project'));
+ nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('ouvert');document.querySelector('.menu').setAttribute('aria-expanded','false');}));
+ marquer(courant);
+}
+document.querySelector('.menu').onclick=()=>{const ouvert=nav.classList.toggle('ouvert');document.querySelector('.menu').setAttribute('aria-expanded',String(ouvert));};
+
+// dots on the right
+const points = document.getElementById('points');
+const ids = ['accueil', ...SECTIONS.map(s=>s.id)];
+points.innerHTML = ids.map(id=>`<a href="#${id}" data-sec="${id}" aria-label="${id}"></a>`).join('');
+
+// background photo: one per main tab (a sub-page keeps its parent's photo).
+// To change a photo, replace the file img/fond-<tab>.jpg or edit this list.
+const FONDS = {accueil:'img/fond.jpg', territoire:'img/fond-territoire.jpg', cadre:'img/fond-cadre.jpg',
+ resultats:'img/fond-resultats.jpg', boucles:'img/fond-boucles.jpg', fiches:'img/fond-fiches.jpg', ressources:'img/fond-ressources.jpg'};
+const fonds = document.getElementById('fonds');
+// caption of each photo, shown in the open space under its section card
+const LEGENDES = {
+ accueil:"Port de Corail, Grand'Anse",
+ territoire:"Vallée cultivée entre des mornes dénudés · Camp-Perrin, Sud",
+ cadre:"Rivière la Voldrogue au pied d'un morne boisé · Grand'Anse",
+ resultats:"Canal d'irrigation entre une parcelle labourée et un chemin · Camp-Perrin, Sud",
+ boucles:"Mangroves et récif vus d'avion",
+ fiches:"Champ de maïs et cocotiers · Camp-Perrin, Sud",
+ ressources:"Pâturage sur une pente rocailleuse"
+};
+const LEGENDES_EN = {
+ accueil:"Port of Corail, Grand'Anse",
+ territoire:"Cultivated valley between bare hills · Camp-Perrin, Sud",
+ cadre:"The Voldrogue river below a forested hill · Grand'Anse",
+ resultats:"Irrigation canal between a ploughed plot and a path · Camp-Perrin, Sud",
+ boucles:"Mangroves and reef seen from the air",
+ fiches:"Maize field and coconut palms · Camp-Perrin, Sud",
+ ressources:"Grazing on a rocky slope"
+};
+const legende = k => apri.t(LEGENDES[k], LEGENDES_EN[k]);
+{ const p = document.createElement('p'); p.className='legende-photo legende-hero'; p.dataset.legende='accueil'; p.textContent = LEGENDES.accueil; document.getElementById('accueil').append(p); }
+document.querySelectorAll('section.page').forEach(sec=>{
+ const parent = SECTIONS.find(s=>s.id===sec.id)?.menu || sec.id;
+ const txt = LEGENDES[parent], fl = sec.querySelector('.fleche.suivant');
+ if(!txt || !fl) return;
+ const p = document.createElement('p'); p.className='legende-photo'; p.dataset.legende=parent; p.textContent = txt;
+ sec.insertBefore(p, fl);
+});
+
+const couches = {};
+let fondActif = null;
+function changerFond(id){
+ const url = FONDS[id] || FONDS.accueil;
+ if(url===fondActif) return;
+ fondActif = url;
+ let c = couches[url];
+ const montrer = ()=>{ if(fondActif!==url) return; fonds.querySelectorAll('div').forEach(d=>d.classList.toggle('visible', d===c)); };
+ if(c){ montrer(); return; }
+ c = couches[url] = document.createElement('div');
+ fonds.append(c);
+ const img = new Image();
+ img.onload = ()=>{ c.style.backgroundImage = `url("${url}")`; requestAnimationFrame(montrer); };
+ img.src = url;
+}
+// once the page is idle, fetch the other photos so a jump shows them at once
+addEventListener('load', ()=>setTimeout(()=>Object.values(FONDS).forEach(u=>{ new Image().src = u; }), 2500));
+
+// active section: tab in the bar (a sub-page lights its parent) and dot
+let courant = 'accueil';
+function marquer(id){
+ courant = id;
+ const parent = SECTIONS.find(s=>s.id===id)?.menu || id;
+ nav.querySelectorAll('.item').forEach(i=>i.classList.toggle('actif', i.dataset.sec===parent));
+ points.querySelectorAll('a').forEach(a=>a.classList.toggle('actif', a.dataset.sec===id));
+ changerFond(parent);
+}
+// the section crossing the line at 45 % of the screen is the current one
+let rafSuivi;
+function suivre(){
+ cancelAnimationFrame(rafSuivi);
+ rafSuivi = requestAnimationFrame(()=>{
+  const y = innerHeight*0.45;
+  for(const id of ids){ const r = document.getElementById(id).getBoundingClientRect(); if(r.top<=y && r.bottom>y){ if(id!==courant) marquer(id); break; } }
+  // between two frames, when no card covers the middle band of the screen, lift the blue veil
+  const haut = innerHeight*0.4, bas = innerHeight*0.6;
+  const couvert = [...document.querySelectorAll('.carte-page')].some(c=>{ const r=c.getBoundingClientRect(); return r.bottom>haut && r.top<bas; });
+  const accueil = document.getElementById('accueil').getBoundingClientRect().bottom > innerHeight*0.5;
+  document.body.classList.toggle('photo-libre', !couvert && !accueil);
+ });
+}
+addEventListener('scroll', suivre, {passive:true}); addEventListener('resize', suivre);
+new ResizeObserver(suivre).observe(document.querySelector('main'));
+
+// sections draw themselves when they come near the viewport
+const paresseux = new IntersectionObserver(es=>{
+ for(const e of es) if(e.isIntersecting){ paresseux.unobserve(e.target); charger(e.target.id); }
+},{rootMargin:'100% 0px'});
+// the 3D map is heavy: it starts only when its section is actually on screen
+// (and stays there half a second: a jump to a lower section only passes through it)
+let attente;
+const proche = new IntersectionObserver(es=>{
+ for(const e of es){
+  clearTimeout(attente);
+  if(e.isIntersecting) attente = setTimeout(()=>{ proche.unobserve(e.target); charger(e.target.id); }, 500);
+ }
+},{threshold:.15});
+SECTIONS.forEach(s=>(s.id==='territoire'?proche:paresseux).observe(document.getElementById(s.id)));
+
+// language
+async function langue(l){
+ if(!TXT[l]) l = 'fr';
+ document.querySelectorAll('.langue button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.l===l)));
+ await changerLangue(l);
+ document.querySelectorAll('[data-t]').forEach(e=>{const v=TXT[l][e.dataset.t]; if(v) e.textContent=v;});
+ document.querySelectorAll('[data-legende]').forEach(e=>e.textContent=legende(e.dataset.legende));
+ document.querySelector('.menu').setAttribute('aria-label', apri.t('Menu','Menu'));
+ nav.setAttribute('aria-label', apri.t('Navigation','Navigation'));
+ document.querySelector('.langue').setAttribute('aria-label', apri.t('Langue','Language'));
+ construireNav(); ajuster();
+ traduireTout(document.body);
+}
+// Safety net for Spanish and Creole: any text or label drawn by a module that skipped the
+// dictionary is looked up there once it appears on screen (French or English source text).
+const ATTRS = ['title','aria-label','placeholder'];
+function traduireAttrs(e){ for(const a of ATTRS){ const v0=e.getAttribute(a); if(!v0) continue; const v=traduire(v0.trim()); if(v!=null && v!==v0) e.setAttribute(a, v); } }
+function traduireTexte(n){ const t=n.textContent, k=t.trim(); if(k.length<2 || !/[A-Za-zÀ-ÿ]/.test(k)) return; const v=traduire(k); if(v!=null && v!==k) n.textContent=t.replace(k, v); }
+function traduireTout(racine){
+ if(apri.lang!=='es' && apri.lang!=='ht') return;
+ if(racine.nodeType===3){ traduireTexte(racine); return; }
+ if(racine.nodeType!==1 || racine.closest('script,style')) return;
+ traduireAttrs(racine);
+ const w=document.createTreeWalker(racine, NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT); let x;
+ while((x=w.nextNode())){ if(x.nodeType===3){ if(!x.parentElement?.closest('script,style')) traduireTexte(x); } else traduireAttrs(x); }
+}
+new MutationObserver(ms=>{
+ if(apri.lang!=='es' && apri.lang!=='ht') return;
+ for(const m of ms){
+  if(m.type==='childList') m.addedNodes.forEach(traduireTout);
+  else if(m.type==='characterData') traduireTexte(m.target);
+  else if(m.type==='attributes') traduireAttrs(m.target);
+ }
+}).observe(document.body, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:ATTRS});
+document.querySelectorAll('.langue button').forEach(b=>b.onclick=()=>langue(b.dataset.l));
+const nav0 = (navigator.language||'fr').slice(0,2);
+let l0 = ({en:'en', es:'es', ht:'ht'})[nav0] || 'fr'; try{ l0 = localStorage.getItem('apri_lang') || l0; }catch(e){}
+await langue(TXT[l0] ? l0 : 'fr');
+
+// the bar never wraps: tighten it when the labels would not fit
+function ajuster(){
+ const b = document.body, h = document.querySelector('header');
+ b.classList.remove('serre','tres-serre');
+ if(innerWidth<=1100) return;
+ // width the bar needs (the drop-down panels are left out on purpose)
+ const besoin = ()=>{
+  const cs = getComputedStyle(h), gap = parseFloat(cs.columnGap)||0;
+  const liens = [...nav.querySelectorAll('.item>a')].reduce((t,a)=>t+a.offsetWidth+2,0);
+  return parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+document.querySelector('.marque').offsetWidth
+   +liens+document.querySelector('.langue').offsetWidth+parseFloat(getComputedStyle(document.querySelector('.langue')).marginLeft)+2*gap+8;
+ };
+ if(besoin()>h.clientWidth) b.classList.add('serre');
+ if(besoin()>h.clientWidth) b.classList.add('tres-serre');
+}
+addEventListener('resize', ajuster);
+addEventListener('scroll',()=>document.body.classList.toggle('defile', scrollY>40),{passive:true});
+
+// a map receives the wheel: it scrolls the page instead
+addEventListener('message', e=>{
+ if(e.data?.type==='apri-map-wheel') scrollBy({top: e.data.mode===1 ? e.data.dy*16 : e.data.dy});
+});
+
+addEventListener('hashchange', appliquerHash);
+if(location.hash) appliquerHash();
+</script>
 </body>
 </html>
