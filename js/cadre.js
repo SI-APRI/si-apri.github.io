@@ -1,4 +1,6 @@
-export const onglets = [
+import {rendreSommaire} from './cadre/sommaire.js';
+
+const chapitres = [
  {id:'modele',fr:'Mesure de la résilience',en:'Resilience measurement'},
  {id:'indicateurs',fr:'Indicateurs et échelles de résilience',en:'Indicators and resilience scales'},
  {id:'paysage',fr:'Résilience des paysages',en:'Landscape resilience'},
@@ -6,12 +8,18 @@ export const onglets = [
  {id:'tester',fr:'Tester le concept',en:'Test the concept'},
  {id:'document',fr:'Document de référence',en:'Reference document'}
 ];
+export const onglets = [{id:'sommaire',fr:'Sommaire',en:'Overview'}, ...chapitres];
 const guide={modele:'modele'};
 export default async function render(el,apri,actif){
  actif=actif==='jeu'?'modele':actif;
- if(!onglets.some(o=>o.id===actif))actif='modele';
+ if(!onglets.some(o=>o.id===actif))actif='sommaire';
+ el.classList.toggle('cadre-sommaire', actif==='sommaire');
  el.innerHTML='';
- const bar=apri.barreOnglets(onglets,actif,id=>apri.aller('cadre',id));
+ if(actif==='sommaire'){
+  rendreSommaire(el,apri);
+  return;
+ }
+ const bar=apri.barreOnglets(chapitres,actif,id=>apri.aller('cadre',id));
  bar.classList.add('cadre-primary-tabs');el.append(bar);
  const style=document.createElement('style');style.textContent='#cadre #contenu-cadre .cadre-primary-tabs{display:flex!important;flex-wrap:wrap!important;gap:6px!important;grid-template-columns:none!important;margin-bottom:18px!important}#cadre #contenu-cadre .cadre-primary-tabs [role=tab]{flex:1 1 150px!important;min-width:0!important;white-space:normal!important}';el.append(style);
  const zone=document.createElement('div');zone.className='zone-onglet';zone.dataset.onglet=actif;el.append(zone);
