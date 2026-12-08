@@ -131,3 +131,9 @@
  .cadre-sommaire .cs-acces { border-right: none; padding-right: 0; }
  .cadre-sommaire .cs-reponse { padding-right: 3px; }
 }
+/* Close the hover menu while the pointer still rests on the entry used to navigate. */
+nav.principal .item.cs-navigation-fermee .sous {
+ visibility: hidden;
+ opacity: 0;
+ pointer-events: none;
+}
