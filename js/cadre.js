@@ -19,7 +19,7 @@ export default async function render(el,apri,actif){
   if(actif==='paysage'){const m=await import('./cadre/boucles.js?v=20261014c');if(!zone.isConnected)return;zone.textContent='';await m.renderPaysage(zone,apri);
   }else if(actif==='ponderation'){const m=await import('./cadre/indicateurs.js');if(!zone.isConnected)return;zone.textContent='';await m.renderCatalogue(zone,apri);
   }else if(actif==='modele' && apri.lang==='fr'){
-   const m=await import('./cadre/mesure-feuillet.js?v=palette-apri');if(!zone.isConnected)return;
+   const m=await import('./cadre/mesure-feuillet.js?v=barre-generale');if(!zone.isConnected)return;
    m.default(zone,apri);
   }else if(guide[actif]){
    const m=await import('./cadre/jeu.js?v=20261014c');if(!zone.isConnected)return;zone.textContent='';await m.default(zone,apri);
