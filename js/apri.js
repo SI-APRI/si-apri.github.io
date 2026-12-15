@@ -161,7 +161,7 @@ export const apri = {
 };
 window.apri = apri;
 
-const importerSection = id => import(`./${id}.js${id==='cadre' ? '?v=schemas-paysages' : ''}`);
+const importerSection = id => import(`./${id}.js${id==='cadre' ? '?v=indicateurs-integres' : ''}`);
 
 async function dessiner(id){
  const r = rendus.get(id); if(!r) return;
