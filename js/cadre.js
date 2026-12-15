@@ -22,7 +22,7 @@ export default async function render(el,apri,actif){
  zone.textContent=apri.t('Chargement…','Loading…');
  try{
   if(actif==='paysage' && apri.lang==='fr'){
-   const m=await import('./cadre/paysage-feuillet.js');if(!zone.isConnected)return;
+   const m=await import('./cadre/paysage-feuillet.js?v=schemas');if(!zone.isConnected)return;
    m.default(zone,apri);
   }else if(actif==='paysage'){const m=await import('./cadre/boucles.js?v=20261014c');if(!zone.isConnected)return;zone.textContent='';await m.renderPaysage(zone,apri);
   }else if(actif==='ponderation'){const m=await import('./cadre/indicateurs.js');if(!zone.isConnected)return;zone.textContent='';await m.renderCatalogue(zone,apri);

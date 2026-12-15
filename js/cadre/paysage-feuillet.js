@@ -3,7 +3,26 @@ import {rendreFeuillet} from './feuillet.js';
 const contenu = `
 <section class="spread" data-ouverture data-page="paysage">
  <div class="copy"><h2>Résilience des paysages</h2><p>Un paysage est à la fois un territoire et un lieu vécu. Les milieux naturels, les activités humaines, l’histoire et les savoirs locaux le façonnent ensemble.</p><p>Les communautés, les institutions, les économies et les écosystèmes interagissent. C’est ce qui fait du paysage un <strong>système socioécologique</strong>.</p></div>
- <figure><img src="img/fond-territoire.jpg" alt="Vallée cultivée entre des mornes dénudés"><figcaption>Vallée cultivée à Camp-Perrin, Sud · SI‑APRI</figcaption></figure>
+ <figure class="diagram paysage-schema">
+  <svg viewBox="0 0 540 285" role="img" aria-labelledby="paysage-systeme-titre paysage-systeme-description">
+   <title id="paysage-systeme-titre">Le paysage comme système socioécologique</title>
+   <desc id="paysage-systeme-description">Les communautés et institutions, les milieux naturels et les activités humaines s’influencent mutuellement.</desc>
+   <defs><marker id="paysage-systeme-pointe" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse"><path d="M0 0 7 3.5 0 7z" fill="var(--bleu)"/></marker></defs>
+   <g class="fleche-schema" marker-start="url(#paysage-systeme-pointe)" marker-end="url(#paysage-systeme-pointe)">
+    <path d="M190 84 105 190"/><path d="M350 84 435 190"/><path d="M207 223H333"/>
+   </g>
+   <rect class="noeud-schema" x="143" y="28" width="254" height="49" rx="4"/>
+   <rect class="noeud-schema" x="24" y="199" width="176" height="49" rx="4"/>
+   <rect class="noeud-schema" x="340" y="199" width="176" height="49" rx="4"/>
+   <g text-anchor="middle">
+    <text x="270" y="58">Communautés et institutions</text>
+    <text x="112" y="229">Milieux naturels</text>
+    <text x="428" y="229">Activités humaines</text>
+    <text x="270" y="136" style="font:24px Georgia,serif">Paysage</text>
+    <text x="270" y="160" font-size="15">Système socioécologique</text>
+   </g>
+  </svg>
+ </figure>
 </section>
 <section class="spread flip" data-page="perturbations">
  <div class="copy"><h2>Résilient face à quoi&nbsp;?</h2><p>La résilience <strong>spécifique</strong> étudie une composante face à une perturbation définie. Elle cherche les variables qui gouvernent sa réponse et les risques de basculement.</p><p>L’APRI privilégie la résilience <strong>générale</strong>. Elle dépend des ressources d’un paysage et des relations qui permettent de les mobiliser face à plusieurs perturbations.</p></div>
@@ -11,7 +30,27 @@ const contenu = `
 </section>
 <section class="spread" data-page="territoire">
  <div class="copy"><h2>À quelle échelle&nbsp;?</h2><p>Les limites du paysage suivent les continuités écologiques, les activités et les liens sociaux. Elles peuvent différer des frontières administratives.</p><p>La diversité, la répartition et l’accessibilité des ressources comptent autant que leur quantité. Les relations entre acteurs déterminent aussi qui peut les mobiliser, et quand.</p></div>
- <figure><img loading="lazy" src="img/fond-resultats.jpg" alt="Canal d’irrigation entre une parcelle et un chemin"><figcaption>Canal d’irrigation à Camp-Perrin, Sud · SI‑APRI</figcaption></figure>
+ <figure class="diagram paysage-schema">
+  <svg viewBox="0 0 540 290" role="img" aria-labelledby="paysage-echelle-titre paysage-echelle-description">
+   <title id="paysage-echelle-titre">Un paysage fonctionnel traverse des limites administratives</title>
+   <desc id="paysage-echelle-description">Dans cet exemple, les flux d’eau relient des parcelles en amont à des parcelles en aval de part et d’autre d’une limite administrative.</desc>
+   <defs><marker id="paysage-eau-pointe" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 7 3.5 0 7z" fill="var(--bleu)"/></marker></defs>
+   <path d="M42 73C101 19 167 35 225 52S355 28 435 48 506 114 474 174 412 224 346 224 237 201 166 211 82 210 47 159 24 101 42 73Z" fill="#fff" stroke="var(--bleu)" stroke-width="1.7"/>
+   <path d="M275 10 257 77 281 134 263 194 277 250" fill="none" stroke="var(--texte-doux)" stroke-width="1.5" stroke-dasharray="5 5"/>
+   <rect class="noeud-schema" x="61" y="78" width="132" height="48" rx="4"/>
+   <rect class="noeud-schema" x="345" y="135" width="132" height="48" rx="4"/>
+   <path d="M199 108C235 107 241 161 337 160" class="fleche-schema" marker-end="url(#paysage-eau-pointe)"/>
+   <rect x="249" y="98" width="104" height="26" rx="3" fill="#fff"/>
+   <text x="301" y="117" font-size="15" text-anchor="middle">Flux d’eau</text>
+   <text x="127" y="108" text-anchor="middle">Parcelles amont</text>
+   <text x="411" y="165" text-anchor="middle">Parcelles aval</text>
+   <path d="M36 270H61" class="fleche-schema"/>
+   <text x="69" y="275" font-size="14">Paysage fonctionnel</text>
+   <path d="M285 270H310" stroke="var(--texte-doux)" stroke-width="1.5" stroke-dasharray="5 4"/>
+   <text x="320" y="275" font-size="14">Limite administrative</text>
+  </svg>
+  <figcaption>Exemple schématique de continuité entre l’amont et l’aval.</figcaption>
+ </figure>
 </section>
 <section class="spread flip" data-page="retroactions">
  <div class="copy"><h2>Un système qui s’adapte</h2><p>Les acteurs et les écosystèmes réagissent aux changements. Leurs réponses modifient à leur tour le paysage, parfois avec un délai. Ces <strong>rétroactions</strong> peuvent amplifier une difficulté ou amorcer une amélioration.</p><p>Dans l’exemple ci-contre, restaurer les sols suppose aussi de comprendre ce qui limite l’investissement des ménages.</p><a href="#cadre/boucles">Voir les boucles de rétroaction</a></div>
