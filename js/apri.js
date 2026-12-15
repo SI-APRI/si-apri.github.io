@@ -94,6 +94,7 @@ function manifeste(){
  return _manifeste;
 }
 const ecouteurs = new Set();
+const detailsOnglets = new Map();
 const etat = {};            // per-section open tab
 const rendus = new Map();   // section id -> {mod, el}
 
@@ -164,7 +165,7 @@ window.apri = apri;
 async function dessiner(id){
  const r = rendus.get(id); if(!r) return;
  const el = r.el;
- try{ await r.mod.default(el, apri, etat[id]); }
+ try{ await r.mod.default(el, apri, etat[id], detailsOnglets.get(id)); }
  catch(e){ console.error(id, e); el.innerHTML = `<div class="vide">${apri.t('Cette rubrique n\'a pas pu se charger.','This section could not load.')}</div>`; }
 }
 
@@ -188,18 +189,19 @@ export async function changerLangue(l){
  ecouteurs.forEach(cb=>{ try{cb(l);}catch(e){} });
 }
 
-export async function choisirOnglet(id, onglet){
+export async function choisirOnglet(id, onglet, detail){
+ detailsOnglets.set(id, detail);
  if(onglet) etat[id] = onglet;
  if(rendus.has(id)) await dessiner(id); else await charger(id);
 }
 
 export async function appliquerHash(){
- const [sec, ong] = decodeURIComponent(location.hash.slice(1)).split('/');
+ const [sec, ong, detail] = decodeURIComponent(location.hash.slice(1)).split('/');
  if(!sec) return;
  const cible = document.getElementById(sec); if(!cible) return;
  // the address stays clean: the hash is read, then removed from the bar
  history.replaceState(null, '', location.pathname + location.search);
- if(SECTIONS.some(s=>s.id===sec)) await choisirOnglet(sec, ong || (sec==='cadre' ? 'sommaire' : undefined));
+ if(SECTIONS.some(s=>s.id===sec)) await choisirOnglet(sec, ong || ({cadre:'sommaire', boucles:'foret', resultats:'synthese'})[sec], detail);
  cible.scrollIntoView({behavior:'smooth'});
  // sections above may still be drawing and change height: settle on the target
  // unless the reader has started scrolling elsewhere
@@ -219,21 +221,30 @@ export async function menus(){
  // sub-tabs of each section, read from the modules without drawing them
  const out = {};
  await Promise.all(SECTIONS.map(async s=>{
-  try{ const m = await import(`./${s.id}.js`); out[s.id] = m.onglets || []; }catch(e){ out[s.id] = []; }
+  try{ const m = await import(`./${s.id}.js`); out[s.id] = (m.onglets || []).filter(o=>!o.avance); }catch(e){ out[s.id] = []; }
  }));
  return out;
 }
 
 /** a section made of sub-tabs, each drawn by js/<section>/<tab>.js (default export render(el, apri)) */
 export function sectionAOnglets(section, onglets){
- return async function render(el, apri, actif){
-  actif = actif || onglets[0].id;
+ const principaux = onglets.filter(o=>!o.avance);
+ const avances = onglets.filter(o=>o.avance);
+ return async function render(el, apri, actif, detail){
+  actif = onglets.some(o=>o.id===actif) ? actif : onglets[0].id;
   el.innerHTML = '';
-  el.append(apri.barreOnglets(onglets, actif, id=>apri.aller(section, id)));
+  const choisir = id=>apri.aller(section, id);
+  el.append(apri.barreOnglets(principaux, actif, choisir));
+  if(avances.length){
+   const panneau = apri.h(`<details class="pli"><summary>${apri.esc(apri.t('Outils avancés', 'Advanced tools'))}</summary></details>`);
+   panneau.open = avances.some(o=>o.id===actif);
+   panneau.append(apri.barreOnglets(avances, actif, choisir));
+   el.append(panneau);
+  }
   const zone = document.createElement('div'); zone.className = 'zone-onglet'; zone.dataset.onglet = actif;
   zone.innerHTML = `<div class="chargement">${apri.t('Chargement…','Loading…')}</div>`;
   el.append(zone);
-  try{ const m = await import(`./${section}/${actif}.js`); zone.innerHTML=''; await m.default(zone, apri); }
+  try{ const m = await import(`./${section}/${actif}.js`); zone.innerHTML=''; await m.default(zone, apri, detail); }
   catch(e){ console.error(section, actif, e); zone.innerHTML = `<div class="vide">${apri.t('Cet onglet est en cours de migration.','This tab is being migrated.')}</div>`; }
  };
 }
