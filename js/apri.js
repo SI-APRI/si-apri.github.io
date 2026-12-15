@@ -161,7 +161,7 @@ export const apri = {
 };
 window.apri = apri;
 
-const importerSection = id => import(`./${id}.js${id==='cadre' ? '?v=cadre-continu' : ''}`);
+const importerSection = id => import(`./${id}.js${id==='cadre' ? '?v=cadre-trois-onglets' : ''}`);
 
 async function dessiner(id){
  const r = rendus.get(id); if(!r) return;
@@ -202,17 +202,18 @@ export async function appliquerHash(){
  // the address stays clean: the hash is read, then removed from the bar
  history.replaceState(null, '', location.pathname + location.search);
  const versCatalogue = sec==='cadre' && ong==='indicateurs';
- const onglet = sec==='cadre' && (!ong || ong==='sommaire' || ong==='jeu' || versCatalogue) ? 'modele' : ong;
+ const chapitreLecture = sec==='cadre' && (ong==='paysage' || ong==='boucles') ? ong : 'modele';
+ const onglet = sec==='cadre' && (!ong || ong==='sommaire' || ong==='jeu' || versCatalogue || chapitreLecture!=='modele') ? 'modele' : ong;
  if(SECTIONS.some(s=>s.id===sec)) await choisirOnglet(sec, onglet);
  let cibleDefilement = cible;
  let decalage = 0;
  if(sec==='cadre'){
-  const destination = versCatalogue ? 'mesure-indicateurs-echelles' : 'cadre-lecture-'+onglet;
-  const chapitre = document.getElementById(destination);
+  const destination = versCatalogue ? 'mesure-indicateurs-echelles' : 'cadre-lecture-'+chapitreLecture;
+  const chapitre = onglet==='modele' ? document.getElementById(destination) : null;
   const zone = chapitre?.closest('.zone-onglet');
   if(zone && /^(auto|scroll)$/.test(getComputedStyle(zone).overflowY)){
    zone.scrollTop += chapitre.getBoundingClientRect().top - zone.getBoundingClientRect().top;
-  }else if(chapitre && (versCatalogue || onglet!=='modele')){
+  }else if(chapitre && (versCatalogue || chapitreLecture!=='modele')){
    cibleDefilement = chapitre;
    decalage = parseFloat(getComputedStyle(chapitre).scrollMarginTop) || 0;
   }
