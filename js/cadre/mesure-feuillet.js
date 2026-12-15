@@ -1,8 +1,5 @@
 const styles = `
-#cadre .mesure-apri{--paper:#ffffff;--ink:var(--texte);--body:var(--texte-doux);--rule:var(--filet);--wash:var(--bleu-pale);box-sizing:border-box;color:var(--body);background:var(--paper);padding:clamp(14px,3vw,36px);font:16px/1.68 system-ui,sans-serif;nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 14px;padding:0 0 14px}
- nav button{appearance:none;background:none;border:0;color:var(--ink);cursor:pointer;font:inherit;font-size:14px;padding:6px 4px}
- nav button:hover{text-decoration:underline}
- button:focus-visible{outline:2px solid var(--bleu);outline-offset:4px}
+#cadre .mesure-apri{--paper:#ffffff;--ink:var(--texte);--body:var(--texte-doux);--rule:var(--filet);--wash:var(--bleu-pale);box-sizing:border-box;color:var(--body);background:var(--paper);padding:clamp(14px,3vw,36px);font:16px/1.68 system-ui,sans-serif;
  a{color:var(--ink);text-underline-offset:.23em}
  .spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.16fr);align-items:center;column-gap:clamp(28px,6vw,85px);padding:clamp(32px,6vw,72px) 0;border-top:1px solid var(--rule);scroll-margin-top:22px}
 .spread.flip{grid-template-columns:minmax(0,1.16fr) minmax(0,1fr)}
@@ -47,7 +44,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--bleu);outline-offs
  .mesure-apri-footer{border-top:1px solid var(--rule);padding:19px 0 40px;display:flex;gap:10px 19px;flex-wrap:wrap;font-size:13px}
 
 }
- @media(max-width:800px){#cadre .mesure-apri{nav{justify-content:flex-start}
+ @media(max-width:800px){#cadre .mesure-apri{
  .spread,.spread.flip,[data-page="capacites"]{display:flex;flex-direction:column;align-items:stretch;gap:16px;padding:28px 0}
  [data-page="capacites"]{padding-top:0;gap:0}
  [data-page="capacites"] .copy{margin-top:0;min-height:0;padding:20px}
@@ -61,7 +58,6 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--bleu);outline-offs
 `;
 
 const contenu = `
-<nav aria-label="Sommaire"><button type="button" data-chapitre="capacites">Capacités</button><button type="button" data-chapitre="dimensions">Dimensions</button><button type="button" data-chapitre="indicateurs">Indicateurs</button><button type="button" data-chapitre="donnees">Données</button><button type="button" data-chapitre="scores">Scores</button></nav>
 <section id="mesure-capacites" data-page="capacites" class="spread"><div class="copy"><div><h2>Cadre de résilience</h2><p>Comment un paysage fait-il face aux chocs&nbsp;? L’APRI part des ressources des habitants et du territoire.</p><p><strong>Anticiper</strong> un choc, <strong>absorber</strong> ses effets et <strong>s’adapter</strong> dans la durée sont les trois capacités évaluées.</p></div></div><figure class="capacites-schema"><figcaption>Face à un cyclone</figcaption><ol>
 <li><span class="capacites-moment">Avant le choc</span><strong>Anticiper</strong><span>Diffuser une alerte et préparer un plan communal.</span></li>
 <li><span class="capacites-moment">Pendant le choc</span><strong>Absorber</strong><span>Maintenir l’accès à l’eau grâce aux réserves.</span></li>
@@ -91,18 +87,4 @@ export default function render(el, apri){
  style.textContent = styles;
  const feuillet = apri.h(`<article class="mesure-apri" aria-label="Mesure de la résilience">${contenu}</article>`);
  el.replaceChildren(style, feuillet);
- const sections = new Map([...feuillet.querySelectorAll("[data-page]")].map(p => [p.dataset.page, p]));
- feuillet.querySelector("nav").addEventListener("click", event => {
-  const lien = event.target.closest("[data-chapitre]");
-  const page = sections.get(lien?.dataset.chapitre);
-  if(!page) return;
-  const mouvementReduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const behavior = mouvementReduit ? "instant" : "smooth";
-  page.querySelector("h2")?.focus({preventScroll:true});
-  if(el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)){
-   const mouvement = page.getBoundingClientRect().top - el.getBoundingClientRect().top;
-   el.scrollTo({top:el.scrollTop+mouvement,behavior});
-  }else page.scrollIntoView({block:"start",behavior});
- });
- feuillet.querySelectorAll("h2").forEach(titre => titre.tabIndex = -1);
 }
