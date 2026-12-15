@@ -21,10 +21,15 @@ const contenu = `
 
 export default async function render(el, apri){
  rendreFeuillet(el, apri, 'Mesure de la résilience', contenu);
+ await ajouterCatalogue(el, apri);
+}
 
- const section = apri.h(`<section id="mesure-indicateurs-echelles" aria-labelledby="mesure-indicateurs-echelles-titre" style="padding:clamp(14px,3vw,36px)">
-  <h2 id="mesure-indicateurs-echelles-titre">Indicateurs et échelles de résilience</h2>
-  <div aria-busy="true">Chargement…</div>
+export async function ajouterCatalogue(el, apri){
+ const titre = apri.esc(apri.t('Indicateurs et échelles de résilience','Indicators and resilience scales'));
+ const chargement = apri.esc(apri.t('Chargement…','Loading…'));
+ const section = apri.h(`<section id="mesure-indicateurs-echelles" aria-labelledby="mesure-indicateurs-echelles-titre" style="padding:clamp(14px,3vw,36px);scroll-margin-top:calc(var(--barre) + 12px)">
+  <h2 id="mesure-indicateurs-echelles-titre">${titre}</h2>
+  <div aria-busy="true">${chargement}</div>
  </section>`);
  el.append(section);
  const catalogue = section.querySelector('[aria-busy]');
@@ -34,7 +39,7 @@ export default async function render(el, apri){
   await afficherIndicateurs(catalogue, apri);
  } catch (erreur) {
   console.error(erreur);
-  catalogue.textContent = 'Impossible de charger les indicateurs. Changez d’onglet puis revenez pour réessayer.';
+  catalogue.textContent = apri.t('Impossible de charger les indicateurs.','Unable to load the indicators.');
  } finally {
   catalogue.removeAttribute('aria-busy');
  }

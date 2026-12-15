@@ -161,7 +161,7 @@ export const apri = {
 };
 window.apri = apri;
 
-const importerSection = id => import(`./${id}.js${id==='cadre' ? '?v=indicateurs-integres' : ''}`);
+const importerSection = id => import(`./${id}.js${id==='cadre' ? '?v=catalogue-mesure' : ''}`);
 
 async function dessiner(id){
  const r = rendus.get(id); if(!r) return;
@@ -201,16 +201,29 @@ export async function appliquerHash(){
  const cible = document.getElementById(sec); if(!cible) return;
  // the address stays clean: the hash is read, then removed from the bar
  history.replaceState(null, '', location.pathname + location.search);
- const onglet = sec==='cadre' && (!ong || ong==='sommaire' || ong==='jeu') ? 'modele' : ong;
+ const versCatalogue = sec==='cadre' && ong==='indicateurs';
+ const onglet = sec==='cadre' && (!ong || ong==='sommaire' || ong==='jeu' || versCatalogue) ? 'modele' : ong;
  if(SECTIONS.some(s=>s.id===sec)) await choisirOnglet(sec, onglet);
- cible.scrollIntoView({behavior:'smooth'});
+ let cibleDefilement = cible;
+ let decalage = 0;
+ if(versCatalogue){
+  const catalogue = cible.querySelector('#mesure-indicateurs-echelles');
+  const zone = catalogue?.closest('.zone-onglet');
+  if(zone && /^(auto|scroll)$/.test(getComputedStyle(zone).overflowY)){
+   zone.scrollTop += catalogue.getBoundingClientRect().top - zone.getBoundingClientRect().top;
+  }else if(catalogue){
+   cibleDefilement = catalogue;
+   decalage = parseFloat(getComputedStyle(catalogue).scrollMarginTop) || 0;
+  }
+ }
+ cibleDefilement.scrollIntoView({behavior:'smooth'});
  // sections above may still be drawing and change height: settle on the target
  // unless the reader has started scrolling elsewhere
  const jeton = (appliquerHash.jeton = (appliquerHash.jeton||0)+1);
  for(const ms of [700, 1600, 3000, 5000]){
   setTimeout(()=>{
    if(jeton!==appliquerHash.jeton) return;
-   const y = cible.getBoundingClientRect().top;
+   const y = cibleDefilement.getBoundingClientRect().top - decalage;
    if(Math.abs(y) > 4) scrollBy({top:y, behavior:'instant'});
   }, ms);
  }
