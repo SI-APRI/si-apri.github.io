@@ -18,7 +18,18 @@ const styles = `
 [data-page="capacites"] .copy{background:var(--wash);margin-top:26px;padding:clamp(23px,3.3vw,47px);min-height:clamp(310px,33vw,420px);display:flex;flex-direction:column;justify-content:center}
 [data-page="capacites"] .copy h2{color:var(--ink);font:400 clamp(39px,5.1vw,73px)/.96 Georgia,'Times New Roman',serif;letter-spacing:-.064em;margin:0 0 24px}
 [data-page="capacites"] .copy p{font-size:15px}
-[data-page="capacites"] figure img{height:clamp(366px,36.5vw,468px);object-position:50% 53%}
+
+.capacites-schema{align-self:center;width:min(100%,430px);justify-self:center;margin:0;padding:24px clamp(14px,3vw,36px)}
+.capacites-schema figcaption{color:var(--ink);font-weight:650;font-size:14px;margin:0 0 10px}
+.capacites-schema ol{list-style:none;padding:0;margin:0;border-top:1px solid var(--rule)}
+.capacites-schema li{display:grid;grid-template-columns:11px minmax(0,1fr);column-gap:12px;position:relative;padding:10px 0 10px 1px;line-height:1.45}
+.capacites-schema li::before{content:"";width:7px;height:7px;border-radius:50%;background:#567460;grid-column:1;grid-row:2;align-self:center;z-index:1}
+.capacites-schema li:not(:last-child)::after{content:"";position:absolute;left:4px;top:34px;bottom:-34px;width:1px;background:var(--rule)}
+.capacites-schema li>*{grid-column:2}
+.capacites-schema li strong{font:400 clamp(21px,2vw,26px)/1.1 Georgia,serif;color:var(--ink);grid-row:2}
+.capacites-schema li span{font-size:13px}
+.capacites-schema li .capacites-moment{font-size:11px;color:#4e6458;grid-row:1;margin-bottom:3px}
+
 
 figure{margin:0;min-width:0}
 img{display:block;width:100%;height:clamp(235px,27vw,340px);object-fit:cover}
@@ -41,7 +52,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid #396d58;outline-offset:4
  [data-page="capacites"]{padding-top:0;gap:0}
  [data-page="capacites"] .copy{margin-top:0;min-height:0;padding:20px}
  [data-page="capacites"] .copy h2{margin-bottom:12px}
- [data-page="capacites"] figure img{height:clamp(175px,52vw,320px)}
+ .capacites-schema{padding:17px 4px 0; max-width:430px}
  .diagram svg{min-height:0}
  figure img{height:clamp(170px,50vw,285px)}
  }
@@ -51,7 +62,11 @@ a:focus-visible,summary:focus-visible{outline:2px solid #396d58;outline-offset:4
 
 const contenu = `
 <nav aria-label="Sommaire"><button type="button" data-chapitre="capacites">Capacités</button><button type="button" data-chapitre="dimensions">Dimensions</button><button type="button" data-chapitre="indicateurs">Indicateurs</button><button type="button" data-chapitre="donnees">Données</button><button type="button" data-chapitre="scores">Scores</button></nav>
-<section id="mesure-capacites" data-page="capacites" class="spread"><div class="copy"><div><h2>Cadre de résilience</h2><p>Comment un paysage fait-il face aux chocs&nbsp;? L’APRI part des ressources des habitants et du territoire.</p><p><strong>Anticiper</strong> un choc, <strong>absorber</strong> ses effets et <strong>s’adapter</strong> dans la durée sont les trois capacités évaluées.</p></div></div><figure><img src="img/fond-cadre.jpg" alt="Un cours d’eau au pied d’un morne boisé en Grand’Anse"><figcaption>Rivière la Voldrogue, Grand’Anse · SI‑APRI</figcaption></figure></section>
+<section id="mesure-capacites" data-page="capacites" class="spread"><div class="copy"><div><h2>Cadre de résilience</h2><p>Comment un paysage fait-il face aux chocs&nbsp;? L’APRI part des ressources des habitants et du territoire.</p><p><strong>Anticiper</strong> un choc, <strong>absorber</strong> ses effets et <strong>s’adapter</strong> dans la durée sont les trois capacités évaluées.</p></div></div><figure class="capacites-schema"><figcaption>Face à un cyclone</figcaption><ol>
+<li><span class="capacites-moment">Avant le choc</span><strong>Anticiper</strong><span>Diffuser une alerte et préparer un plan communal.</span></li>
+<li><span class="capacites-moment">Pendant le choc</span><strong>Absorber</strong><span>Maintenir l’accès à l’eau grâce aux réserves.</span></li>
+<li><span class="capacites-moment">Dans la durée</span><strong>S’adapter</strong><span>Repenser l’aménagement des zones inondables.</span></li>
+</ol></figure></section>
 
 <section id="mesure-dimensions" data-page="dimensions" class="spread flip"><div class="copy"><div><h2>Les ressources du paysage</h2><p>Les sept dimensions décrivent les ressources que le territoire peut mobiliser. Un logement solide, un réseau d’entraide et des savoirs locaux contribuent chacun à la résilience par des mécanismes différents.</p></div></div><figure class="diagram"><svg viewBox="0 0 590 360" role="img" aria-label="Les sept dimensions du référentiel APRI" xmlns="http://www.w3.org/2000/svg"><title>Les sept dimensions du référentiel APRI</title><path d="M60 63H530" stroke="#c0cbbf"/><text x="60" y="47" font-family="Georgia, serif" font-size="22" fill="#193b32">Infrastructures</text><circle cx="518" cy="41" r="4" fill="#55765f"/><path d="M60 107H530" stroke="#c0cbbf"/><text x="60" y="91" font-family="Georgia, serif" font-size="22" fill="#193b32">Institutions</text><circle cx="518" cy="85" r="4" fill="#55765f"/><path d="M60 151H530" stroke="#c0cbbf"/><text x="60" y="135" font-family="Georgia, serif" font-size="22" fill="#193b32">Écosystèmes</text><circle cx="518" cy="129" r="4" fill="#55765f"/><path d="M60 195H530" stroke="#c0cbbf"/><text x="60" y="179" font-family="Georgia, serif" font-size="22" fill="#193b32">Moyens d’existence</text><circle cx="518" cy="173" r="4" fill="#55765f"/><path d="M60 239H530" stroke="#c0cbbf"/><text x="60" y="223" font-family="Georgia, serif" font-size="22" fill="#193b32">Relations sociales</text><circle cx="518" cy="217" r="4" fill="#55765f"/><path d="M60 283H530" stroke="#c0cbbf"/><text x="60" y="267" font-family="Georgia, serif" font-size="22" fill="#193b32">Ressources humaines</text><circle cx="518" cy="261" r="4" fill="#55765f"/><path d="M60 327H530" stroke="#c0cbbf"/><text x="60" y="311" font-family="Georgia, serif" font-size="22" fill="#193b32">Ressources culturelles</text><circle cx="518" cy="305" r="4" fill="#55765f"/></svg></figure></section>
 
