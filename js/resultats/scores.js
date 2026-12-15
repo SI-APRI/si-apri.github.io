@@ -26,11 +26,15 @@ export function valeur(G, meta, fichier, code, m){
  return {n:nb, sc:fichier.s[p], raw: v==null ? '—' : O.f(v, ind.dec)+(ind.unite ? ' '+ind.unite : '')};
 }
 
-export default async function render(el, apri){
+export default async function render(el, apri, detail){
  const moi = ++tour;
  O.init(apri);
  const [meta, carteTpl] = await Promise.all([apri.donnees(D+'meta.json'), apri.donnees(D+'carte.json')]);
  if(moi!==tour) return;
+ if(detail==='cuisson'){
+  const cuisson = meta.inds.find(i=>i.nom.fr.includes('7.1.2') || i.nom.en.includes('7.1.2'));
+  if(cuisson) S = {...etat0(), dim:cuisson.dim, ind:cuisson.id};
+ }
  O.textes(meta.textes);
  const {T, esc, L} = O;
  const G = creer(meta);

@@ -17,6 +17,7 @@
 #accueil .commande-animation{position:absolute;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vh,28px);z-index:1;min-height:44px;padding:8px 12px;border:1px solid rgba(255,255,255,.55);border-radius:8px;background:rgba(10,34,46,.74);color:#fff;font:600 12px Inter,system-ui,sans-serif;cursor:pointer}
 #accueil .commande-animation:hover{background:#0a222e}
 @media(prefers-reduced-motion:reduce){#fonds .video-fond-accueil,#accueil .commande-animation{display:none}}
+#accueil p[data-t="accroche"]{margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -42,7 +43,8 @@
 <section id="accueil">
  <div>
   <h1 data-t="titre">Observatoire de la résilience</h1>
-  <p data-t="accroche">Le système d'information APRI sur la résilience des paysages.</p>
+  <p data-t="accroche">Grand Sud d’Haïti · 10 sections communales du Sud et de la Grand’Anse · 1 211 ménages enquêtés</p>
+  <p data-t="question">Qu’est-ce qui fragilise ces paysages littoraux et de montagne, et où peut-on agir ?</p>
   <a class="cta" href="#resultats" data-t="cta">Explorer les résultats</a>
  </div>
  <a class="fleche" href="#territoire"><span class="fleche-label" data-t="vers-territoire">Territoire</span><span class="fleche-trait" aria-hidden="true"></span></a>
@@ -73,15 +75,15 @@
 <script type="module">
 import {apri, SECTIONS, charger, changerLangue, appliquerHash, menus, traduire} from './js/apri.js';
 
-const TXT = {en:{saut:'Skip to content',sous:'Information System (IS)',titre:'Resilience Observatory',accroche:'The APRI information system for landscape resilience.',
+const TXT = {en:{saut:'Skip to content',sous:'Information System (IS)',titre:'Resilience Observatory',accroche:'Southern Haiti · 10 communal sections in Sud and Grand’Anse · 1,211 households surveyed',question:'What makes these coastal and mountain landscapes vulnerable, and where can we act?',
  cta:'Explore the results','vers-territoire':'Territory',charge:'Loading…',
  'a-suivre':'Up next','vers-cadre':'Resilience Framework','vers-resultats':'Results','vers-boucles':'Feedback Loops','vers-fiches':'Intervention Profiles','vers-ressources':'Resources','vers-apropos':'About','vers-contact':'Contact',
  pied:'© UNEP Haiti · APRI, Integrated Resilient Landscape Approach.',f_apropos:'About',f_contact:'Contact',accueil:'Home'},
- es:{saut:'Saltar al contenido',sous:'Sistema de información (SI)',titre:'Observatorio de la resiliencia',accroche:'El sistema de información APRI sobre la resiliencia de los paisajes.',
+ es:{saut:'Saltar al contenido',sous:'Sistema de información (SI)',titre:'Observatorio de la resiliencia',accroche:'Gran Sur de Haití · 10 secciones comunales de Sud y Grand’Anse · 1.211 hogares encuestados',question:'¿Qué hace vulnerables a estos paisajes costeros y de montaña, y dónde podemos actuar?',
  cta:'Explorar los resultados','vers-territoire':'Territorio',charge:'Cargando…',
  'a-suivre':'A continuación','vers-cadre':'Marco de resiliencia','vers-resultats':'Resultados','vers-boucles':'Bucles de retroalimentación','vers-fiches':'Fichas de intervención','vers-ressources':'Recursos','vers-apropos':'Acerca de','vers-contact':'Contacto',
  pied:'© PNUMA Haití · APRI, Enfoque integrado de paisajes resilientes.',f_apropos:'Acerca de',f_contact:'Contacto',accueil:'Inicio'},
- ht:{saut:'Ale nan kontni an',sous:'Sistèm enfòmasyon (SI)',titre:'Obsèvatwa rezilyans',accroche:'Sistèm enfòmasyon APRI sou rezilyans peyizaj yo.',
+ ht:{saut:'Ale nan kontni an',sous:'Sistèm enfòmasyon (SI)',titre:'Obsèvatwa rezilyans',accroche:'Gran Sid Ayiti · 10 seksyon kominal nan Sid ak Grandans · 1 211 fwaye ki te patisipe nan ankèt la',question:'Ki sa ki fè peyizaj bò lanmè ak nan mòn yo frajil, epi ki kote nou ka aji ?',
  cta:'Eksplore rezilta yo','vers-territoire':'Teritwa a',charge:'Chajman…',
  'a-suivre':'Apre sa','vers-cadre':'Kad rezilyans','vers-resultats':'Rezilta yo','vers-boucles':'Bouk retwoaksyon','vers-fiches':'Fich entèvansyon','vers-ressources':'Resous','vers-apropos':'Konsènan','vers-contact':'Kontak',
  pied:'© PNUE Ayiti · APRI, Apwòch entegre pou peyizaj ki rezilyan.',f_apropos:'Konsènan',f_contact:'Kontak',accueil:'Akèy'}};

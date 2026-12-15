@@ -1,5 +1,6 @@
 import {sectionAOnglets} from './apri.js';
 export const onglets = [
+ {id:'synthese', fr:'Synthèse', en:'Overview'},
  {id:'brut', fr:'Résultats bruts', en:'Raw Results'},
  {id:'scores', fr:'Scores de résilience', en:'Resilience Scores'},
  {id:'comparer', fr:'Comparer', en:'Compare'},
