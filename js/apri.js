@@ -161,7 +161,7 @@ export const apri = {
 };
 window.apri = apri;
 
-const importerSection = id => import(`./${id}.js${id==='cadre' ? '?v=mesure-palette-apri' : ''}`);
+const importerSection = id => import(`./${id}.js${id==='cadre' ? '?v=mesure-directe' : ''}`);
 
 async function dessiner(id){
  const r = rendus.get(id); if(!r) return;
@@ -201,7 +201,8 @@ export async function appliquerHash(){
  const cible = document.getElementById(sec); if(!cible) return;
  // the address stays clean: the hash is read, then removed from the bar
  history.replaceState(null, '', location.pathname + location.search);
- if(SECTIONS.some(s=>s.id===sec)) await choisirOnglet(sec, ong || (sec==='cadre' ? 'sommaire' : undefined));
+ const onglet = sec==='cadre' && (!ong || ong==='sommaire' || ong==='jeu') ? 'modele' : ong;
+ if(SECTIONS.some(s=>s.id===sec)) await choisirOnglet(sec, onglet);
  cible.scrollIntoView({behavior:'smooth'});
  // sections above may still be drawing and change height: settle on the target
  // unless the reader has started scrolling elsewhere
