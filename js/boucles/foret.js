@@ -207,10 +207,14 @@ export default async function render(el, apri) {
   <p class="fo-lead">${esc(t('Cette page montre comment la forêt, le charbon de bois et la façon de cuisiner évoluent ensemble sur 50 ans, et pourquoi une forêt peut passer un point de non-retour.',
     'This page shows how the forest, charcoal and the way people cook change together over 50 years, and why a forest can pass a point of no return.'))}
   ${esc(t('Choisissez un scénario ou bougez les curseurs, puis regardez la forêt évoluer.', 'Pick a scenario or move the sliders, then watch the forest change.'))}</p>
+  <h3 class="fo-h">${esc(t('La boucle de dégradation des sols', 'The soil degradation feedback loop'))}</h3>
+  <p class="fo-sous">${esc(t('Moins de couvert boisé peut accroître l’érosion. Si la repousse ralentit, le couvert recule encore. Les choix des ménages, des producteurs de charbon et des acteurs du contrôle forestier influencent la pression de coupe. Les liens entre couvert, érosion et repousse restent à vérifier sur le terrain.', 'Less tree cover can increase erosion. If regrowth slows, tree cover declines further. Households, charcoal producers and forest enforcement actors influence harvesting pressure. The links between cover, erosion and regrowth remain to be checked in the field.'))}</p>
   <div class="fo-presets" role="group" aria-label="${esc(t('Scénarios', 'Scenarios'))}"></div>
   <div class="fo-grille">
     <div class="fo-regl"></div>
     <div class="fo-vue">
+      <h3 class="fo-h">${esc(t('Simulation exploratoire', 'Exploratory simulation'))}</h3>
+      <p class="fo-sous">${esc(t('Les trajectoires et les dates dépendent des hypothèses du modèle.', 'Trajectories and dates depend on the model assumptions.'))}</p>
       <div class="fo-lecture">
         <button type="button" class="bouton primaire fo-play"></button>
         <label class="fo-annee"><span>${esc(t('Année', 'Year'))}</span> <b></b>
@@ -237,13 +241,13 @@ export default async function render(el, apri) {
 
   /* ----------------------------------------------------------- controls */
   const curseurs = [
-    { k: 'prog', fr: 'Programme de cuisson propre', en: 'Clean cooking programme', min: 0, max: 1, step: 0.05,
+    { k: 'prog', fiche: 'cuisson', fr: 'Programme de cuisson propre', en: 'Clean cooking programme', min: 0, max: 1, step: 0.05,
       v: x => x === 0 ? t('aucun', 'none') : x < 0.4 ? t('modeste', 'modest') : x < 0.75 ? t('important', 'large') : t('national, fort', 'national, strong'),
       aide: t('Gaz, foyers électriques ou améliorés, aides à l’achat. Les ménages s’y mettent peu à peu, en s’imitant.', 'Gas, electric or improved stoves, purchase support. Households take it up gradually, copying each other.') },
-    { k: 'plant', fr: 'Plantation d’arbres', en: 'Tree planting', min: 0, max: 20000, step: 1000,
+    { k: 'plant', fiche: 'foret', fr: 'Plantation d’arbres', en: 'Tree planting', min: 0, max: 20000, step: 1000,
       v: x => x === 0 ? t('aucune', 'none') : `${nb(x)} ${t('ha par an', 'ha a year')}`,
       aide: t('Un arbre planté met environ 7 ans à compter ; la moitié survit.', 'A planted tree takes about 7 years to count; half survive.') },
-    { k: 'enf', fr: 'Contrôle de la coupe', en: 'Control of cutting', min: 0, max: 1, step: 0.05,
+    { k: 'enf', fiche: 'controle', fr: 'Contrôle de la coupe', en: 'Control of cutting', min: 0, max: 1, step: 0.05,
       v: x => x === 0 ? t('aucun', 'none') : x < 0.4 ? t('léger', 'light') : x < 0.75 ? t('réel', 'real') : t('strict', 'strict'),
       aide: t('Patrouilles, permis, saisies. Il réduit la coupe locale, pas le besoin de cuisiner.', 'Patrols, permits, seizures. It cuts local harvest, not the need to cook.') },
     { k: 'delay', fr: 'Commencer dans', en: 'Start in', min: 0, max: 30, step: 1,
@@ -257,6 +261,7 @@ export default async function render(el, apri) {
     c.inp = w.querySelector('input'); c.out = w.querySelector('output');
     c.inp.oninput = () => { etat.L[c.k] = Number(c.inp.value); etat.preset = null; majCurseurs(); calculer(false); };
     regl.append(w);
+    if (c.fiche) regl.append(apri.h(`<a class="bouton" href="#fiches/fiches/${c.fiche}">${esc(t('Voir la fiche : ', 'View profile: ') + t(c.fr, c.en))}</a>`));
   }
   function majCurseurs() {
     for (const c of curseurs) { c.inp.value = etat.L[c.k]; c.out.textContent = c.v(etat.L[c.k]); }
@@ -274,21 +279,24 @@ export default async function render(el, apri) {
   const courbeEl = r.querySelector('.fo-courbe'), msgEl = r.querySelector('.fo-message');
   const play = r.querySelector('.fo-play'), anInp = r.querySelector('.fo-annee input'), anOut = r.querySelector('.fo-annee b');
   anInp.oninput = () => { stopAnim(); k = Math.round(Number(anInp.value) / run.dt); dessiner(); };
-  play.onclick = () => { if (anim) stopAnim(); else { if (k >= run.n) k = 0; lancer(); } };
+  play.onclick = () => { if (anim) stopAnim(); else { if (k >= run.n) { k = 0; dessiner(); } lancer(); } };
 
   function calculer(animer) {
     stopAnim();
     run = simuler(etat.L, { H: etat.H, B, seuil: true });
     ref = simuler(PRESETS[0].L, { H: etat.H, B });
     tc = passage(run);
-    if (animer && !reduit) { k = 0; lancer(); }
-    else { k = run.n; dessiner(); }
+    const jouer = animer && !reduit;
+    k = jouer ? 0 : run.n;
+    dessiner();
+    if (jouer) lancer();
   }
   function lancer() {
     const t0 = performance.now(), k0 = k, duree = 6000 * (run.n - k0) / run.n;
     play.textContent = '❚❚ ' + t('Pause', 'Pause');
     const pas = now => {
-      k = Math.min(run.n, Math.round(k0 + (run.n - k0) * (now - t0) / Math.max(1, duree)));
+      const temps = Math.max(0, now - t0);
+      k = Math.min(run.n, Math.round(k0 + (run.n - k0) * temps / Math.max(1, duree)));
       dessiner();
       if (k < run.n) anim = requestAnimationFrame(pas); else stopAnim();
     };
@@ -572,12 +580,13 @@ export default async function render(el, apri) {
   /* ----------------------------------------------------------- robustness */
   function robu() {
     const res = robustesse(B);
+    const [, plantation, cuisson, ensemble] = res;
     r.querySelector('.fo-robu').innerHTML = `<div class="fo-barres">${res.map(x => {
       const p = PRESETS.find(p => p.id === x.id), q = x.ok / x.n;
       return `<div class="fo-bl"><span>${esc(t(p.fr, p.en))}</span><span class="fo-piste"><i style="width:${q * 100}%;background:${q > 0.8 ? COUL.foret : q > 0.4 ? COUL.ambre : COUL.rouge}"></i></span><b>${nb(x.ok)} / ${nb(x.n)}</b></div>`;
     }).join('')}</div>
-    <p class="fo-petit">${esc(t('Ce qui tient quelles que soient les hypothèses : planter seul retarde la chute sans l’éviter ; réduire la demande de charbon est ce qui garde la forêt hors de danger. Les dates exactes, elles, changent beaucoup d’un jeu d’hypothèses à l’autre : ce ne sont pas des prévisions.',
-      'What holds whatever the assumptions: planting alone delays the fall without avoiding it; cutting charcoal demand is what keeps the forest out of danger. The exact dates change a lot from one set of assumptions to another: they are not forecasts.'))}</p>`;
+    <p class="fo-petit">${esc(t(`Sur les ${plantation.n} jeux d’hypothèses testés, la forêt reste au-dessus du seuil pendant 50 ans dans ${plantation.ok} cas avec la plantation seule, ${cuisson.ok} avec la cuisson propre et ${ensemble.ok} avec l’action combinée. Les dates de basculement sont des résultats de simulation.`,
+      `Across the ${plantation.n} sets of assumptions tested, the forest stays above the threshold for 50 years in ${plantation.ok} cases with planting alone, ${cuisson.ok} with clean cooking and ${ensemble.ok} with combined action. Tipping dates are simulation results.`))}</p>`;
   }
 
   /* ----------------------------------------------------------- folded panels */
