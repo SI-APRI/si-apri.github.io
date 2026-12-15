@@ -161,6 +161,8 @@ export const apri = {
 };
 window.apri = apri;
 
+const importerSection = id => import(`./${id}.js${id==='cadre' ? '?v=mesure-feuillet' : ''}`);
+
 async function dessiner(id){
  const r = rendus.get(id); if(!r) return;
  const el = r.el;
@@ -171,7 +173,7 @@ async function dessiner(id){
 export async function charger(id){
  if(rendus.has(id)) return rendus.get(id);
  const el = document.getElementById('contenu-'+id);
- const mod = await import(`./${id}.js`);
+ const mod = await importerSection(id);
  if(!etat[id] && mod.onglets?.length) etat[id] = mod.onglets[0].id;
  rendus.set(id, {mod, el});
  await dessiner(id);
@@ -219,7 +221,7 @@ export async function menus(){
  // sub-tabs of each section, read from the modules without drawing them
  const out = {};
  await Promise.all(SECTIONS.map(async s=>{
-  try{ const m = await import(`./${s.id}.js`); out[s.id] = m.onglets || []; }catch(e){ out[s.id] = []; }
+  try{ const m = await importerSection(s.id); out[s.id] = m.onglets || []; }catch(e){ out[s.id] = []; }
  }));
  return out;
 }
