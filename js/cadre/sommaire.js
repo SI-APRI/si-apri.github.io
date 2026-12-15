@@ -133,6 +133,13 @@ export function rendreSommaire(el, apri){
  }
  const t=TEXTES[apri.lang] || TEXTES.fr;
  const e=apri.esc;
+ const modele={
+  fr:['Comment fonctionne le paysage ?', 'Explorer la boucle forêt, charbon et cuisson.'],
+  en:['How does the landscape work?', 'Explore the forest, charcoal and cooking feedback loop.'],
+  es:['¿Cómo funciona el paisaje?', 'Explorar el ciclo entre bosque, carbón y cocción.'],
+  ht:['Ki jan peyizaj la fonksyone ?', 'Eksplore bouk ant forè, chabon ak fason moun fè manje.']
+ }[apri.lang] || [];
+ const mesure={fr:'Comment mesure-t-on la résilience ?', en:'How is resilience measured?', es:'¿Cómo se mide la resiliencia?', ht:'Ki jan yo mezire rezilyans ?'};
  el.innerHTML=`
   <div class="cs-entete">
    <h2>${e(t.titre)}</h2>
@@ -142,8 +149,12 @@ export function rendreSommaire(el, apri){
    <aside class="cs-acces" aria-label="${e(t.acces)}">
     <h3>${e(t.acces)}</h3>
     <a class="cs-lien-indicateurs" href="#cadre/indicateurs">
-     <strong>${e(t.indicateurs)}</strong>
+     <strong>${e(mesure[apri.lang] || mesure.fr)}</strong>
      <small>${e(t.indicateursDesc)}</small>
+    </a>
+    <a class="cs-lien-indicateurs" href="#boucles/foret">
+     <strong>${e(modele[0])}</strong>
+     <small>${e(modele[1])}</small>
     </a>
     <a class="cs-lien-document" href="#cadre/document">${e(t.document)} <span aria-hidden="true">→</span></a>
    </aside>
