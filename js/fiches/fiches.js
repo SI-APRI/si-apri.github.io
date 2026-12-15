@@ -4,13 +4,13 @@
    profile; what works against it; the integrated packages; recommendations
    for the next survey round. Every figure is precomputed from the causal
    model by outils/export_fiches.py (data/fiches/cibles.json). */
-import {donnees, T, fmt, libelle, pli, info, proposition, chercheur, feuille,
+import {donnees, T, fmt, libelle, pli, info, proposition, chercheur, feuille, fiche,
         CAT_COULEUR, HAUSSE, BAISSE} from './commun.js';
 
 const etat = {demande: '', cible: null};
 let _cibles = null;
 
-export default async function render(el, apri){
+export default async function render(el, apri, levier){
  feuille('css/fiches.css');
  const d = await donnees(apri);
  el.innerHTML = '';
@@ -25,6 +25,15 @@ export default async function render(el, apri){
 
  const racine = document.createElement('div'); racine.className = 'fi-page';
  el.append(racine);
+ if(levier && Object.hasOwn(d.leviers, levier)){
+  racine.append(apri.h(`<h2>${e(libelle(apri, d, levier))}</h2>`));
+  const profil = d.parLevier[levier];
+  if(profil) fiche(racine, apri, d, profil);
+  else proposition(racine, apri, d, levier);
+  racine.append(apri.h(`<p><a class="bouton" href="#boucles/foret">${e(apri.t('Retour au simulateur forestier', 'Back to the forest simulator'))}</a></p>`));
+  racine.append(apri.h(`<p><a href="#fiches/fiches">${e(apri.t('Voir toutes les fiches', 'Browse all profiles'))}</a></p>`));
+  return;
+ }
  const choisir = c => { etat.cible = c; render(el, apri); };
 
  let demandeActive = false, invite = null;
