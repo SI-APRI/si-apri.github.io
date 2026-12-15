@@ -161,7 +161,7 @@ export const apri = {
 };
 window.apri = apri;
 
-const importerSection = id => import(`./${id}.js${id==='cadre' ? '?v=feuillet-boucles' : ''}`);
+const importerSection = id => import(`./${id}.js${id==='cadre' ? '?v=cadre-continu' : ''}`);
 
 async function dessiner(id){
  const r = rendus.get(id); if(!r) return;
@@ -206,14 +206,15 @@ export async function appliquerHash(){
  if(SECTIONS.some(s=>s.id===sec)) await choisirOnglet(sec, onglet);
  let cibleDefilement = cible;
  let decalage = 0;
- if(versCatalogue){
-  const catalogue = cible.querySelector('#mesure-indicateurs-echelles');
-  const zone = catalogue?.closest('.zone-onglet');
+ if(sec==='cadre'){
+  const destination = versCatalogue ? 'mesure-indicateurs-echelles' : 'cadre-lecture-'+onglet;
+  const chapitre = document.getElementById(destination);
+  const zone = chapitre?.closest('.zone-onglet');
   if(zone && /^(auto|scroll)$/.test(getComputedStyle(zone).overflowY)){
-   zone.scrollTop += catalogue.getBoundingClientRect().top - zone.getBoundingClientRect().top;
-  }else if(catalogue){
-   cibleDefilement = catalogue;
-   decalage = parseFloat(getComputedStyle(catalogue).scrollMarginTop) || 0;
+   zone.scrollTop += chapitre.getBoundingClientRect().top - zone.getBoundingClientRect().top;
+  }else if(chapitre && (versCatalogue || onglet!=='modele')){
+   cibleDefilement = chapitre;
+   decalage = parseFloat(getComputedStyle(chapitre).scrollMarginTop) || 0;
   }
  }
  cibleDefilement.scrollIntoView({behavior:'smooth'});

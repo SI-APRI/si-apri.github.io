@@ -1,7 +1,7 @@
 import {rendreFeuillet} from './feuillet.js';
 
 const contenu = `
-<section id="mesure-capacites" data-page="capacites" data-ouverture class="spread"><div class="copy"><div><h2>Cadre de résilience</h2><p>Comment un paysage fait-il face aux chocs&nbsp;? L’APRI part des ressources des habitants et du territoire.</p><p><strong>Anticiper</strong> un choc, <strong>absorber</strong> ses effets et <strong>s’adapter</strong> dans la durée sont les trois capacités évaluées.</p></div></div><figure class="capacites-schema"><figcaption>Face à un cyclone</figcaption><ol>
+<section id="mesure-capacites" data-page="capacites" data-ouverture class="spread"><div class="copy"><div><h2>Mesure de la résilience</h2><p>Comment un paysage fait-il face aux chocs&nbsp;? L’APRI part des ressources des habitants et du territoire.</p><p><strong>Anticiper</strong> un choc, <strong>absorber</strong> ses effets et <strong>s’adapter</strong> dans la durée sont les trois capacités évaluées.</p></div></div><figure class="capacites-schema"><figcaption>Face à un cyclone</figcaption><ol>
 <li><span class="capacites-moment">Avant le choc</span><strong>Anticiper</strong><span>Diffuser une alerte et préparer un plan communal.</span></li>
 <li><span class="capacites-moment">Pendant le choc</span><strong>Absorber</strong><span>Maintenir l’accès à l’eau grâce aux réserves.</span></li>
 <li><span class="capacites-moment">Dans la durée</span><strong>S’adapter</strong><span>Repenser l’aménagement des zones inondables.</span></li>

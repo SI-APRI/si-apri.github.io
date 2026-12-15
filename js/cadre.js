@@ -7,10 +7,19 @@ export const onglets = [
  {id:'tester',fr:'Tester le concept',en:'Test the concept'},
  {id:'document',fr:'Document de référence',en:'Reference document'}
 ];
+const chapitresLecture = new Set(['modele','paysage','boucles']);
 const guide={modele:'modele'};
 export default async function render(el,apri,actif){
  css();
  if(!onglets.some(o=>o.id===actif))actif=onglets[0].id;
+ const enLecture = apri.lang==='fr' && chapitresLecture.has(actif);
+ if(enLecture && el.querySelector('.lecture-cadre')){
+  const index = onglets.findIndex(onglet => onglet.id===actif);
+  el.querySelectorAll('.cadre-primary-tabs [role="tab"]').forEach((tab, i)=>{
+   tab.setAttribute('aria-selected', String(i===index));
+  });
+  return;
+ }
  el.innerHTML='';
  const bar=apri.barreOnglets(onglets,actif,id=>apri.aller('cadre',id));
  bar.classList.add('cadre-primary-tabs');
@@ -20,16 +29,13 @@ export default async function render(el,apri,actif){
  const zone=document.createElement('div');zone.className='zone-onglet';zone.dataset.onglet=actif;el.append(zone);
  zone.textContent=apri.t('Chargement…','Loading…');
  try{
-  if(actif==='paysage' && apri.lang==='fr'){
-   const m=await import('./cadre/paysage-feuillet.js?v=schemas');if(!zone.isConnected)return;
-   m.default(zone,apri);
-  }else if(actif==='boucles' && apri.lang==='fr'){
-   const m=await import('./cadre/boucles-feuillet.js');if(!zone.isConnected)return;
-   m.default(zone,apri);
+  if(enLecture){
+   const m=await import('./cadre/lecture.js');if(!zone.isConnected)return;
+   await m.default(zone,apri);
   }else if(actif==='paysage'){const m=await import('./cadre/boucles.js?v=20261014c');if(!zone.isConnected)return;zone.textContent='';await m.renderPaysage(zone,apri);
   }else if(actif==='ponderation'){const m=await import('./cadre/indicateurs.js');if(!zone.isConnected)return;zone.textContent='';await m.renderCatalogue(zone,apri);
-  }else if(actif==='modele' && apri.lang==='fr'){
-   const m=await import('./cadre/mesure-feuillet.js?v=catalogue-mesure');if(!zone.isConnected)return;
+  }else if(actif==='document'){
+   const m=await import('./cadre/document.js?v=janvier-2026');if(!zone.isConnected)return;
    await m.default(zone,apri);
   }else if(guide[actif]){
    const m=await import('./cadre/jeu.js?v=20261014c');if(!zone.isConnected)return;zone.textContent='';await m.default(zone,apri);
