@@ -1,12 +1,8 @@
-/* Cadre de résilience · Document complet (cadre_page._v_document).
-   Streamlit: st.download_button("PDF ↓") for IRLA_UNEP_V4.pdf, then st.pdf(height=760)
-   (a scrolling reader with + / − zoom buttons) and pdf_navigation.render() (↑ / ↓ buttons
-   that scroll the reader by 90 % of its height). Here the same reader is drawn with
-   pdf.js (pages rendered lazily as they come into view); if pdf.js cannot load, the
-   browser's own PDF viewer is used instead. */
+/* Cadre de résilience · Document de référence et lecteur PDF. */
 import {css} from './commun.js';
 
-const PDF = 'data/cadre/IRLA_UNEP_V4.pdf';
+const PDF = 'data/cadre/IRLA_reference_janvier_2026.pdf';
+const TITRE = 'The Integrated Resilient Landscape Approach (IRLA)';
 const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
 let charge = null;   // the loaded document, shared across re-renders
 let zoom = 1;        // reader zoom, kept across language changes
@@ -27,9 +23,14 @@ export default async function render(el, apri){
  el.innerHTML = '';
  const haut = apri.t('Monter dans le document','Scroll document up');
  const bas = apri.t('Descendre dans le document','Scroll document down');
+ const version = apri.t('Document de travail · janvier 2026 · 61 pages','Working paper · January 2026 · 61 pages');
  const racine = apri.h(`<div class="cad-doc">
-  <a class="cad-doc-dl" href="${PDF}" download="IRLA_UNEP_V4.pdf">PDF ↓</a>
-  <div class="cad-pdf" role="region" aria-label="IRLA_UNEP_V4.pdf">
+  <div style="margin-bottom:12px">
+   <h2>${esc(TITRE)}</h2>
+   <p>${esc(version)}</p>
+  </div>
+  <a class="cad-doc-dl" href="${PDF}" download="IRLA_reference_janvier_2026.pdf">PDF ↓</a>
+  <div class="cad-pdf" role="region" aria-label="${esc(TITRE)}">
    <div class="cad-pdf-defile" tabindex="0"><div class="cad-pdf-pages"><div class="chargement">${esc(apri.t('Chargement…','Loading…'))}</div></div></div>
    <nav class="cad-pdf-nav"><button type="button" data-d="-1" title="${esc(haut)}" aria-label="${esc(haut)}">↑</button><button type="button" data-d="1" title="${esc(bas)}" aria-label="${esc(bas)}">↓</button></nav>
    <div class="cad-pdf-zoom"><button type="button" data-z="1" title="${esc(apri.t('Agrandir','Zoom in'))}" aria-label="${esc(apri.t('Agrandir','Zoom in'))}">+</button><button type="button" data-z="-1" title="${esc(apri.t('Réduire','Zoom out'))}" aria-label="${esc(apri.t('Réduire','Zoom out'))}">−</button></div>
@@ -44,7 +45,7 @@ export default async function render(el, apri){
  catch(e){
   console.warn('pdf.js', e);
   racine.querySelector('.cad-pdf-zoom').remove();
-  pages.innerHTML = `<object class="cad-pdf-natif" data="${PDF}" type="application/pdf"><p class="cad-pdf-repli">${esc(apri.t('Le document ne peut pas s\'afficher ici.','The document cannot be displayed here.'))} <a href="${PDF}" target="_blank" rel="noopener">IRLA_UNEP_V4.pdf</a></p></object>`;
+  pages.innerHTML = `<object class="cad-pdf-natif" data="${PDF}" type="application/pdf"><p class="cad-pdf-repli">${esc(apri.t('Le document ne peut pas s\'afficher ici.','The document cannot be displayed here.'))} <a href="${PDF}" target="_blank" rel="noopener">${esc(TITRE)}</a></p></object>`;
   return;
  }
  if(!el.contains(racine)) return;   // redrawn meanwhile
