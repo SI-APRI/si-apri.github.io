@@ -1,3 +1,5 @@
+import {css} from './cadre/commun.js';
+
 export const onglets = [
  {id:'modele',fr:'Mesure de la résilience',en:'Resilience measurement'},
  {id:'indicateurs',fr:'Indicateurs et échelles de résilience',en:'Indicators and resilience scales'},
@@ -8,11 +10,14 @@ export const onglets = [
 ];
 const guide={modele:'modele'};
 export default async function render(el,apri,actif){
+ css();
  if(!onglets.some(o=>o.id===actif))actif=onglets[0].id;
  el.innerHTML='';
  const bar=apri.barreOnglets(onglets,actif,id=>apri.aller('cadre',id));
- bar.classList.add('cadre-primary-tabs');el.append(bar);
- const style=document.createElement('style');style.textContent='#cadre #contenu-cadre .cadre-primary-tabs{display:flex!important;flex-wrap:wrap!important;gap:6px!important;grid-template-columns:none!important;margin-bottom:18px!important}#cadre #contenu-cadre .cadre-primary-tabs [role=tab]{flex:1 1 150px!important;min-width:0!important;white-space:normal!important}';el.append(style);
+ bar.classList.add('cadre-primary-tabs');
+ bar.style.flexWrap='wrap';
+ bar.style.flexShrink='0';
+ el.append(bar);
  const zone=document.createElement('div');zone.className='zone-onglet';zone.dataset.onglet=actif;el.append(zone);
  zone.textContent=apri.t('Chargement…','Loading…');
  try{
