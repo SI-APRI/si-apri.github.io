@@ -10,8 +10,9 @@ export default async function render(el, apri){
   #cadre .zone-onglet:has(.lecture-cadre){overflow:hidden!important;overscroll-behavior:auto}
   #cadre#cadre #contenu-cadre#contenu-cadre:has(.lecture-ecran),
   #cadre#cadre#cadre .zone-onglet:has(.lecture-ecran){background:#fff!important}
-  section.page#cadre:has(.lecture-ecran){
-   padding-block:calc(var(--barre) + 22px) 16px
+  section.page#cadre#cadre:has(.lecture-ecran){
+   padding-block:calc(var(--barre) + 22px) 16px;
+   padding-inline:clamp(24px,5vw,80px)!important
   }
   #cadre .legende-photo:where([data-legende=cadre]){margin-top:clamp(24px,5vh,48px)}
   #cadre#cadre #contenu-cadre#contenu-cadre:has(.lecture-ecran){
@@ -22,6 +23,7 @@ export default async function render(el, apri){
    min-height:0;overflow:hidden;padding:0 clamp(14px,4vw,56px)
   }
   @media(max-width:1100px){
+   section.page#cadre#cadre:has(.lecture-ecran){padding-inline:16px!important}
    #cadre#cadre #contenu-cadre#contenu-cadre:has(.lecture-ecran){--hauteur-min-cadre:432px}
   }
   #cadre #contenu-cadre .zone-onglet:has(.lecture-ecran){display:flex;flex:1 1 auto;min-height:0;padding-top:0!important}
@@ -65,7 +67,6 @@ export default async function render(el, apri){
   #cadre .lecture-diapo .diagram figcaption{text-align:center}
   #cadre .lecture-diapo #mesure-indicateurs-echelles{padding:clamp(14px,2vw,26px) 0 10px!important}
   @media(max-width:700px){
-   section.page#cadre:has(.lecture-ecran){padding-inline:16px}
    #cadre .lecture-diapo .spread{display:flex;flex-direction:column;align-items:stretch;gap:12px}
    #cadre .lecture-diapo .diagram svg{max-height:230px}
   }
