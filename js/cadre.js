@@ -12,16 +12,18 @@ export default async function render(el,apri,actif){
  if(actif==='modele' && el.querySelector('.lecture-cadre')?.dataset.langue===apri.lang) return;
  el.innerHTML='';
  const bar=apri.barreOnglets(onglets,actif,id=>apri.aller('cadre',id));
- bar.classList.add('cadre-primary-tabs');
- bar.style.flexWrap='wrap';
- bar.style.flexShrink='0';
- el.append(bar);
+ if(apri.lang!=='fr'){
+  bar.classList.add('cadre-primary-tabs');
+  bar.style.flexWrap='wrap';
+  bar.style.flexShrink='0';
+  el.append(bar);
+ }
  const zone=document.createElement('div');zone.className='zone-onglet';zone.dataset.onglet=actif;el.append(zone);
  zone.textContent=apri.t('Chargement…','Loading…');
  try{
   if(actif==='modele'){
    if(apri.lang==='fr'){
-    const m=await import('./cadre/lecture.js?v=catalogue-diapositive');if(!zone.isConnected)return;
+    const m=await import('./cadre/lecture.js?v=cadre-jeu');if(!zone.isConnected)return;
     await m.default(zone,apri);
    }else{
     await rendreLectureTraduite(zone,apri);

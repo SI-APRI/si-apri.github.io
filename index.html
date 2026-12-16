@@ -71,7 +71,7 @@
 </footer>
 
 <script type="module">
-import {apri, SECTIONS, charger, changerLangue, appliquerHash, menus, traduire} from './js/apri.js?v=cadre-catalogue-diapo';
+import {apri, SECTIONS, charger, changerLangue, appliquerHash, menus, traduire} from './js/apri.js?v=cadre-jeu';
 
 const TXT = {en:{saut:'Skip to content',sous:'Information System (IS)',titre:'Resilience Observatory',accroche:'The APRI information system for landscape resilience.',
  cta:'Explore the results','vers-territoire':'Territory',charge:'Loading…',
@@ -95,7 +95,8 @@ function construireNav(){
  const items = [{id:'accueil', fr:FR.accueil, en:TXT.en.accueil, es:TXT.es.accueil, ht:TXT.ht.accueil}, ...SECTIONS.filter(s=>!s.menu)];
  nav.innerHTML = '';
  for(const s of items){
-  const sous = [...(ONGLETS[s.id]||[]).map(o=>({href:'#'+s.id+'/'+o.id, t:apri.t(o.fr,o.en), d:apri.t(o.dfr,o.den)})),
+  const onglets = s.id==='cadre' && l==='fr' ? [] : (ONGLETS[s.id]||[]);
+  const sous = [...onglets.map(o=>({href:'#'+s.id+'/'+o.id, t:apri.t(o.fr,o.en), d:apri.t(o.dfr,o.den)})),
                ...SECTIONS.filter(x=>x.menu===s.id).map(x=>({href:'#'+x.id, t:apri.t(x.fr,x.en)}))];
   const div = document.createElement('div'); div.className='item'+(sous.length?' a-sous':''); div.dataset.sec=s.id;
   div.innerHTML = `<a href="#${s.id}">${apri.esc(s[l] ?? apri.t(s.fr,s.en))}</a>`+
