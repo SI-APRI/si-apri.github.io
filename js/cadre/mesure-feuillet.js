@@ -35,7 +35,7 @@ export async function ajouterCatalogue(el, apri){
  const catalogue = section.querySelector('[aria-busy]');
  try {
   const {default: afficherIndicateurs} = await import('./indicateurs.js?v=20261014b');
-  if (!el.isConnected) return;
+  if (!catalogue.isConnected) return;
   await afficherIndicateurs(catalogue, apri);
  } catch (erreur) {
   console.error(erreur);

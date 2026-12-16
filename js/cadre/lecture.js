@@ -1,4 +1,4 @@
-import afficherMesure from './mesure-feuillet.js?v=cadre-continu';
+import afficherMesure from './mesure-feuillet.js?v=catalogue-diapositive';
 import afficherPaysages from './paysage-feuillet.js?v=schemas';
 import afficherBoucles from './boucles-feuillet.js';
 
