@@ -161,7 +161,7 @@ export const apri = {
 };
 window.apri = apri;
 
-const importerSection = id => import(`./${id}.js${id==='cadre' ? '?v=cadre-trois-onglets' : ''}`);
+const importerSection = id => import(`./${id}.js${id==='cadre' ? '?v=cadre-diapositives' : ''}`);
 
 async function dessiner(id){
  const r = rendus.get(id); if(!r) return;
@@ -210,8 +210,11 @@ export async function appliquerHash(){
  if(sec==='cadre'){
   const destination = versCatalogue ? 'mesure-indicateurs-echelles' : 'cadre-lecture-'+chapitreLecture;
   const chapitre = onglet==='modele' ? document.getElementById(destination) : null;
+  const presentation = chapitre?.closest('.lecture-cadre');
   const zone = chapitre?.closest('.zone-onglet');
-  if(zone && /^(auto|scroll)$/.test(getComputedStyle(zone).overflowY)){
+  if(presentation?.querySelector('.lecture-ecran')){
+   presentation.dispatchEvent(new CustomEvent('cadre:ouvrir',{detail:destination}));
+  }else if(zone && /^(auto|scroll)$/.test(getComputedStyle(zone).overflowY)){
    zone.scrollTop += chapitre.getBoundingClientRect().top - zone.getBoundingClientRect().top;
   }else if(chapitre && (versCatalogue || chapitreLecture!=='modele')){
    cibleDefilement = chapitre;
