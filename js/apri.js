@@ -161,7 +161,7 @@ export const apri = {
 };
 window.apri = apri;
 
-const importerSection = id => import(`./${id}.js${id==='cadre' ? '?v=cadre-bassin-versant' : ''}`);
+const importerSection = id => import(`./${id}.js${id==='cadre' ? '?v=cadre-relief-bassin' : ''}`);
 
 async function dessiner(id){
  const r = rendus.get(id); if(!r) return;
