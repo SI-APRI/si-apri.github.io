@@ -80,9 +80,9 @@ export default async function render(el, apri){
    min-height:0;max-height:min(290px,calc(var(--lecture-hauteur) - 150px))
   }
   #cadre .lecture-diapo .spread[data-page=paysage]{
-   grid-template-columns:minmax(0,27fr) minmax(0,73fr);column-gap:clamp(14px,2.3vw,34px)
+   grid-template-columns:minmax(0,27fr) minmax(0,73fr);column-gap:clamp(14px,2.3vw,34px);row-gap:14px
   }
-  #cadre .lecture-diapo .bassin-relief svg{max-height:min(470px,calc(var(--lecture-hauteur) - 120px))}
+  #cadre .lecture-diapo .bassin-relief svg{max-height:min(455px,calc(var(--lecture-hauteur) - 172px))}
   #cadre .lecture-diapo .diagram figcaption{text-align:center}
   #cadre .lecture-diapo #mesure-indicateurs-echelles{padding:clamp(14px,2vw,26px) 0 10px!important}
   @media(max-width:700px){
