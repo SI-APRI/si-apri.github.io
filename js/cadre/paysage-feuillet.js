@@ -1,13 +1,13 @@
 import {rendreFeuillet} from './feuillet.js';
-import {blocBassin} from './paysage-relief.js?v=versants-habites';
+import {blocBassin} from './paysage-relief.js?v=bassin-confluences';
 
 const contenu = `
 <section class="spread" data-ouverture data-page="paysage">
  <div class="copy">
   <h2>À l’échelle du paysage</h2>
-  <p><strong>Paysage physique.</strong> Les petits vallons alimentent la rivière principale. Des parcelles semées occupent aussi certains hauts versants. Plus bas, on trouve quelques terrasses et des cultures sur les alluvions exposées aux crues.</p>
+  <p><strong>Paysage physique.</strong> Les ruisseaux convergent vers l’exutoire. Des versants cultivés ou boisés et des terres alluviales se retrouvent sur les deux rives.</p>
   <p><strong>Paysage administratif.</strong> La limite entre les deux communes traverse le bassin.</p>
-  <p><strong>Paysage fonctionnel.</strong> Les communautés habitent des replats proches des terres qu’elles cultivent. Ils partagent le bassin et organisent l’accès à l’eau. L’APRI étudie ces liens entre le milieu et les communautés.</p>
+  <p><strong>Paysage fonctionnel.</strong> Les communautés habitent des replats, cultivent les versants et les fonds de vallée, et partagent l’eau du même bassin.</p>
  </div>
  ${blocBassin()}
 </section>
