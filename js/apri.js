@@ -161,7 +161,7 @@ export const apri = {
 };
 window.apri = apri;
 
-const importerSection = id => import(`./${id}.js${id==='cadre' ? '?v=cadre-boucles-et-seuil' : ''}`);
+const importerSection = id => import(`./${id}.js${id==='cadre' ? '?v=cadre-reglages-reboisement' : ''}`);
 
 async function dessiner(id){
  const r = rendus.get(id); if(!r) return;

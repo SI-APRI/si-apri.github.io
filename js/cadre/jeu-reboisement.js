@@ -18,10 +18,10 @@ const relations = [
 ];
 
 const leviers = [
- {nom:'Plantation',initial:45},
- {nom:'Revenus alternatifs',initial:0},
- {nom:'Alternatives au bois-énergie',initial:0},
- {nom:'Protection contre le bétail',initial:0}
+ {nom:'Plantation',unite:'de la surface ciblée plantée',initial:45},
+ {nom:'Revenus alternatifs',unite:'des ménages ciblés accompagnés',initial:0},
+ {nom:'Alternatives au bois-énergie',unite:'des ménages ciblés équipés',initial:0},
+ {nom:'Protection contre le bétail',unite:'des parcelles plantées protégées',initial:0}
 ];
 const depart = {foret:30,sols:30,revenus:30,bois:60,regeneration:22};
 const seuil = .02;
@@ -31,14 +31,25 @@ export function afficherJeu(el, apri){
   <h2 class="lecture-titre">Tester le concept</h2>
   <div class="cad-jeu-reglages">
    <small>Simulation exploratoire · Reboisement</small>
+   <div class="cad-jeu-initial">
+    <h3>Situation initiale</h3>
+    <p>Dans ce paysage fictif, la forêt couvre ${depart.foret}&nbsp;% du territoire. Les indices sur 100 sont de ${depart.sols} pour les sols, ${depart.revenus} pour les revenus, ${depart.bois} pour les prélèvements de bois et ${depart.regeneration} pour la régénération.</p>
+   </div>
    <div class="cad-jeu-leviers" role="group" aria-label="Leviers du système">
-    ${leviers.map(({nom,initial})=>`<div><label>${nom}<span aria-hidden="true">${initial}</span><input type="range" min="0" max="100" step="5" value="${initial}"></label></div>`).join('')}
+    ${leviers.map(({nom,unite,initial},i)=>`<div class="cad-jeu-levier">
+     <div><label for="cad-jeu-levier-${i}">${nom}</label><small id="cad-jeu-unite-${i}">% ${unite}</small></div>
+     <div class="cad-jeu-dose">
+      <button type="button" data-pas="-5" aria-label="Diminuer de 5 points · ${nom}">−</button>
+      <span><input id="cad-jeu-levier-${i}" type="number" min="0" max="100" step="1" inputmode="numeric" value="${initial}" aria-describedby="cad-jeu-unite-${i}"><span aria-hidden="true">%</span></span>
+      <button type="button" data-pas="5" aria-label="Augmenter de 5 points · ${nom}">+</button>
+     </div>
+    </div>`).join('')}
    </div>
    <div class="cad-jeu-actions">
     <button type="button" data-avancer>Lancer la simulation</button>
     <button type="button" data-reset aria-label="Recommencer" title="Recommencer">↶</button>
    </div>
-   <p class="cad-jeu-statut" role="status">État initial</p>
+   <p class="cad-jeu-statut" role="status"></p>
   </div>
   <svg class="cad-jeu-schema" viewBox="0 0 490 375" role="img" aria-label="Réseau causal du reboisement">
    <defs><marker id="pointe-jeu-boucle" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 7 3.5 0 7z" fill="var(--bleu)"/></marker></defs>
@@ -46,13 +57,14 @@ export function afficherJeu(el, apri){
     ${relations.map(([, ,signe])=>`<g><path fill="none" marker-end="url(#pointe-jeu-boucle)"/><text dominant-baseline="central">${signe}</text></g>`).join('')}
    </g>
    <g class="cad-jeu-facteurs">
-    ${Object.entries(facteurs).map(([id,{nom,x,y,etiquette,etiquetteX=x}])=>`<g data-facteur="${id}"><circle cx="${x}" cy="${y}" r="23"/><text class="cad-jeu-valeur" x="${x}" y="${y}" dominant-baseline="central"></text><text x="${etiquetteX}" y="${etiquette}">${nom}</text></g>`).join('')}
+    ${Object.entries(facteurs).map(([id,{nom,x,y,etiquette,etiquetteX=x}])=>`<g data-facteur="${id}"><circle cx="${x}" cy="${y}" r="23"/><text class="cad-jeu-valeur" x="${x}" y="${y-5}" dominant-baseline="central"></text><text class="cad-jeu-unite" x="${x}" y="${y+14}">${id==='foret' ? '%' : '/ 100'}</text><text x="${etiquetteX}" y="${etiquette}">${nom}</text></g>`).join('')}
    </g>
   </svg>
  </div>`);
  el.replaceChildren(jeu);
 
- const curseurs = [...jeu.querySelectorAll('input')];
+ const reglages = [...jeu.querySelectorAll('input')];
+ let actions = leviers.map(({initial})=>initial);
  const noeuds = [...jeu.querySelectorAll('[data-facteur]')];
  const liens = [...jeu.querySelector('.cad-jeu-liens').children];
  const schema = jeu.querySelector('svg');
@@ -81,7 +93,7 @@ export function afficherJeu(el, apri){
    signe.setAttribute('x',(debut.x+2*milieu.x+fin.x)/4);
    signe.setAttribute('y',(debut.y+2*milieu.y+fin.y)/4);
   });
-  const resume = Object.entries(facteurs).map(([id,{nom}])=>nom+' '+valeurs[id]+' sur 100').join(', ');
+  const resume = Object.entries(facteurs).map(([id,{nom}])=>nom+' '+valeurs[id]+(id==='foret' ? ' % du territoire' : ' sur 100')).join(', ');
   schema.setAttribute('aria-label','Réseau causal du reboisement. '+resume+'.');
  }
 
@@ -90,16 +102,25 @@ export function afficherJeu(el, apri){
   animation = null;
   lancer.removeAttribute('aria-disabled');
  }
- function afficherReglage(curseur){
-  curseur.previousElementSibling.textContent = curseur.value;
+ function appliquerReglage(i,valeur){
+  const niveau = Math.max(0,Math.min(100,Math.round(valeur)));
+  if(actions[i]!==niveau && animation===null) statut.textContent = 'Réglages modifiés';
+  actions[i] = niveau;
  }
- curseurs.forEach(curseur=>curseur.addEventListener('input',()=>{
-  afficherReglage(curseur);
-  if(animation===null) statut.textContent = 'Réglages modifiés';
- }));
+ reglages.forEach((champ,i)=>{
+  champ.addEventListener('input',()=>{
+   if(Number.isFinite(champ.valueAsNumber)) appliquerReglage(i,champ.valueAsNumber);
+  });
+  champ.addEventListener('change',()=>{champ.value = actions[i];});
+  champ.closest('.cad-jeu-dose').querySelectorAll('[data-pas]').forEach(bouton=>{
+   bouton.onclick = ()=>{
+    appliquerReglage(i,actions[i]+Number(bouton.dataset.pas));
+    champ.value = actions[i];
+   };
+  });
+ });
 
  function calculer(pas){
-  const actions = curseurs.map(curseur=>Number(curseur.value));
   let stable = false;
   for(let i=0;i<pas && !stable;i++){
    const suivant = avancer(etat,actions);
@@ -131,11 +152,9 @@ export function afficherJeu(el, apri){
  jeu.querySelector('[data-reset]').onclick = ()=>{
   arreter();
   etat = depart;
-  curseurs.forEach((curseur,i)=>{
-   curseur.value = leviers[i].initial;
-   afficherReglage(curseur);
-  });
-  statut.textContent = 'État initial';
+  actions = leviers.map(({initial})=>initial);
+  reglages.forEach((champ,i)=>{champ.value = actions[i];});
+  statut.textContent = 'Situation initiale rétablie';
   afficher();
  };
  afficher();
@@ -150,6 +169,7 @@ function raccourcir(a,b,distance){
 function avancer(etat,actions){
  const {foret,sols,revenus,bois,regeneration} = etat;
  const [plantation,alternatives,energie,protection] = actions;
+ // Le couvert est exprimé en pourcentage. Les autres facteurs sont des indices.
  // Chaque facteur lit le même état précédent. Les cibles sont bornées et
  // leur sensibilité totale aux autres facteurs est inférieure à 1.
  const cibles = {

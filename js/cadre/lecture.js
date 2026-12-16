@@ -1,4 +1,4 @@
-import {afficherJeu} from './jeu-reboisement.js?v=feuillet-compact';
+import {afficherJeu} from './jeu-reboisement.js?v=reglages-reboisement';
 import afficherReference from './document.js?v=janvier-2026';
 import afficherMesure from './mesure-feuillet.js?v=mise-en-page';
 import afficherPaysages from './paysage-feuillet.js?v=boucles-et-seuil';
@@ -106,11 +106,32 @@ export default async function render(el, apri){
    grid-template-rows:auto minmax(min-content,1fr);gap:8px clamp(18px,4vw,58px);
    align-items:center;padding:clamp(14px,2vw,26px) 0 10px
   }
-  #cadre .cad-jeu small{color:var(--texte-doux);font-size:13px}
-  #cadre .cad-jeu-leviers{display:grid;gap:7px;margin:14px 0}
-  #cadre .cad-jeu-leviers label{display:block;color:var(--texte);font-size:13px;font-weight:500}
-  #cadre .cad-jeu-leviers label span{float:right;color:var(--texte-doux);font-variant-numeric:tabular-nums}
-  #cadre .cad-jeu-leviers input{display:block;width:100%;margin:1px 0 0;height:20px;accent-color:var(--bleu);cursor:pointer}
+  #cadre .cad-jeu small{display:block;color:var(--texte-doux);font-size:12px}
+  #cadre .cad-jeu .cad-jeu-initial{margin:12px 0}
+  #cadre .cad-jeu .cad-jeu-initial h3{margin:0 0 3px;font-size:15px;color:var(--texte)}
+  #cadre .cad-jeu .cad-jeu-initial p{margin:0;color:var(--texte-doux);font-size:13px;line-height:1.5}
+  #cadre .cad-jeu-leviers{margin:10px 0 14px;border-top:1px solid var(--filet)}
+  #cadre .cad-jeu-levier{
+   display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;
+   padding:5px 0;border-bottom:1px solid var(--filet)
+  }
+  #cadre .cad-jeu-levier label{display:block;color:var(--texte);font-size:14px;font-weight:600}
+  #cadre .cad-jeu-dose{
+   display:flex;align-items:center;color:var(--texte);font:500 13px Inter,system-ui,sans-serif;
+   border:1px solid var(--filet);border-radius:6px;background:#fff;font-variant-numeric:tabular-nums
+  }
+  #cadre .cad-jeu-dose > span{display:flex;align-items:center;padding-inline:1px 4px}
+  #cadre .cad-jeu-dose input{
+   width:3ch;padding:0;border:0;background:transparent;color:inherit;font:inherit;
+   text-align:right;appearance:textfield;font-variant-numeric:tabular-nums
+  }
+  #cadre .cad-jeu-dose input::-webkit-inner-spin-button,
+  #cadre .cad-jeu-dose input::-webkit-outer-spin-button{appearance:none;margin:0}
+  #cadre .cad-jeu-dose button{
+   width:29px;height:30px;border:0;border-radius:5px;padding:0;background:transparent;
+   color:var(--bleu);font:500 18px/1 system-ui,sans-serif;cursor:pointer
+  }
+  #cadre .cad-jeu-dose button:hover{background:var(--bleu-pale)}
   #cadre .cad-jeu-actions{display:flex;gap:9px;align-items:center}
   #cadre .cad-jeu-actions button{
    border:1px solid var(--bleu);border-radius:6px;background:var(--bleu);color:white;
@@ -125,12 +146,12 @@ export default async function render(el, apri){
   #cadre .cad-jeu-liens text{paint-order:stroke;stroke:#fff;stroke-width:9;fill:var(--bleu);font-weight:700}
   #cadre .cad-jeu-facteurs circle{fill:var(--bleu-pale);stroke:var(--bleu);stroke-width:1.4;transition:r 110ms ease-out}
   #cadre .cad-jeu-schema .cad-jeu-valeur{font-size:25px;font-weight:600;font-variant-numeric:tabular-nums}
+  #cadre .cad-jeu-schema .cad-jeu-unite{font-size:10px;fill:var(--texte-doux)}
   #cadre .cad-jeu [aria-disabled=true]{opacity:.72;cursor:default}
   #cadre .cad-jeu .cad-jeu-statut{margin:7px 0 0;min-height:1.5em;font-size:13px;color:var(--texte-doux)}
   @media(max-width:700px){
    #cadre .cad-jeu{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:12px}
    #cadre .cad-jeu-schema{grid-row:2;max-height:240px}
-   #cadre .cad-jeu-leviers{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
   }
   #cadre .lecture-diapo.est-animee{animation:cadre-entree-diapo 260ms ease-out}
   @keyframes cadre-entree-diapo{from{opacity:.25;transform:translateY(var(--sens,12px))}to{opacity:1;transform:translateY(0)}}
