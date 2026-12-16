@@ -5,9 +5,9 @@ const plaine = [160,188,155];
 function terrainSansChenaux(u,t){
  const versant = Math.sign(u);
  const distance = Math.abs(u);
- const crete = .70+.065*Math.sin(7*t+2*versant);
+ const crete = .74+.105*Math.sin(6.5*t+1.8*versant);
  const coteau = Math.exp(-((distance-crete)**2)/.11)*(1-Math.exp(-(distance**2)/.13));
- const collines = 1+.20*Math.cos(7.5*t+1.4*versant)+.12*Math.sin(16*t-2*versant);
+ const collines = .92+.19*Math.cos(8.3*t+1.4*versant)+.14*Math.sin(13*t-2*versant);
  return .08+.21*(1-t)+.74*coteau*collines;
 }
 
@@ -28,16 +28,12 @@ function hauteurChenal(c,t){
  return c.hauteurAval + c.creusement*((c.tAval-t)/(c.tAval-c.tAmont))**1.25;
 }
 
-const amontOuest = chenal(-.76,.092,.42,.40);
-const amontEst = chenal(.81,.12,.50,.44);
-const milieuOuest = chenal(-.83,.47,.73,.42);
-const avalEst = chenal(.76,.61,.86,.36);
-const affluents = [amontOuest,amontEst,milieuOuest,avalEst];
-const ruisselets = [
- chenal(-.82,.15,.24,.13,amontOuest),
- chenal(.91,.20,.32,.10,amontEst)
-];
-const reseau = [...affluents,...ruisselets];
+const teteOuest = chenal(-.69,.085,.27,.39);
+const teteEst = chenal(.72,.095,.27,.43);
+const milieuOuest = chenal(-.83,.37,.59,.40);
+const avalEst = chenal(.78,.49,.73,.35);
+const affluents = [teteOuest,teteEst,milieuOuest,avalEst];
+const reseau = affluents;
 const communautes = [
  {u:-.37,t:.475,orientation:-1},
  {u:.46,t:.875,orientation:1}
@@ -92,7 +88,8 @@ function relief(u,t){
 }
 
 function projeter(u,t,altitude=relief(u,t)){
- return [345+225*(u+.12*Math.sin(6.4*t+.3))-138*(t-.5),159+42*u+174*t-91*altitude];
+ const sinuosite = .083*Math.sin(7.7*t-.45)+.027*Math.sin(15*t);
+ return [405+269*(u+sinuosite)-138*(t-.5),108+36*u+226*t-72*altitude];
 }
 
 function chemin(points){
@@ -105,7 +102,8 @@ function profil(f,n=40){
 
 function teinte(u,t){
  const distance = Math.abs(u);
- const base = distance>.61 ? foret : distance>.21 ? versantMixte : plaine;
+ const humidite = distance+.10*Math.sin(8*t+6*u);
+ const base = humidite>.61 ? foret : humidite>.21 ? versantMixte : plaine;
  const penteX = (relief(u+.02,t)-relief(u-.02,t))/.04;
  const penteY = (relief(u,t+.02)-relief(u,t-.02))/.04;
  const ombre = 22*Math.tanh(.75*penteX+.25*penteY);
@@ -153,9 +151,8 @@ function dessinerReseau(){
  };
  const principale = k=>[0,.17+.83*k];
  return [
-  ...ruisselets.map(c=>rubanEau(voie(c),k=>.002+.003*k)),
   ...affluents.map(c=>rubanEau(voie(c),k=>.002+.009*k)),
-  rubanEau(principale,k=>.006+.022*k**1.4),
+  rubanEau(principale,k=>.009+.018*k**1.3),
   `<path d="${chemin(profil(k=>{const t=.59+.41*k;return projeter(-.005,t,relief(0,t)+.005);}))}" fill="none" stroke="#97c1d5" stroke-width="1" opacity=".8"/>`
  ].join('');
 }
@@ -243,9 +240,9 @@ export function blocBassin(){
  const devant = (i,z)=>projeter(-1+2*i,1,z);
  const droite = (i,z)=>projeter(1,i,z);
  return `<figure class="diagram paysage-schema bassin-relief">
-  <svg viewBox="0 0 690 451" role="img" aria-labelledby="bassin-titre bassin-description">
+  <svg viewBox="0 0 820 432" role="img" aria-labelledby="bassin-titre bassin-description">
    <title id="bassin-titre">Le paysage fonctionnel d’un bassin versant en trois dimensions</title>
-   <desc id="bassin-description">Les unités de relief se retrouvent sur les deux rives. Des champs suivent la pente, des terrasses aménagées forment quelques replats et des cultures occupent une partie du fond alluvial. Les ruisseaux des vallons convergent vers des affluents puis vers la rivière principale, qui s’élargit jusqu’à l’exutoire. Les communautés sont représentées par des groupes de maisons. Une limite communale traverse le bassin. Des parcelles de semis occupent aussi la partie haute des versants.</desc>
+   <desc id="bassin-description">Les unités de relief se retrouvent sur les deux rives. Des champs suivent la pente, des terrasses aménagées forment quelques replats et des cultures occupent une partie du fond alluvial. Les deux ruisseaux de tête de bassin se rejoignent. La rivière reçoit ensuite deux affluents et rejoint l’exutoire. Les communautés sont représentées par des groupes de maisons. Une limite communale traverse le bassin. Des parcelles de semis occupent aussi la partie haute des versants.</desc>
    <defs>
     <linearGradient id="bassin-sol" x2="0" y2="1">
      <stop stop-color="#bdac93"/><stop offset="1" stop-color="#8f806e"/>
@@ -278,20 +275,17 @@ export function blocBassin(){
    <path d="${limite}" stroke="#fff" stroke-width="3.7" stroke-dasharray="5 5" fill="none"/>
    <path d="${limite}" stroke="#45424a" stroke-width="1.6" stroke-dasharray="5 5" fill="none"/>
    ${communautes.map(hameau).join('')}
-   ${nommer(riveA,24,192,'Communauté A',true)}
-   ${nommer(riveB,523,330,'Communauté B',false)}
-   ${nommer(projeter(-.78,.28),19,99,'Semis en haut de versant',true)}
-   ${nommer(exutoire,182,358,'Exutoire',true)}
-   ${nommer(projeter(.55,.45),529,198,'Terrasses aménagées',false)}
-   ${nommer(projeter(0,.82),65,307,'Rivière principale',true)}
-   ${nommer(projeter(positionChenal(amontEst,.21),.21),528,103,'Affluent',false)}
-   <path d="M34 405H654" stroke="#d9e3e9"/>
-   <g font-size="15">
-    <rect x="35" y="418" width="16" height="10" rx="1" fill="#688b70"/><text x="59" y="428">Versants boisés</text>
-    <rect x="218" y="418" width="16" height="10" rx="1" fill="#baa369"/><text x="242" y="428">Cultures sur pente</text>
-    <rect x="438" y="418" width="16" height="10" rx="1" fill="#a0bc9b"/><text x="462" y="428">Fond alluvial inondable</text>
-    <path d="M35 444H56" stroke="#45424a" stroke-width="1.7" stroke-dasharray="4 4"/><text x="65" y="449">Limite communale</text>
-    <path d="M318 444H347" stroke="#568faf" stroke-width="3"/><text x="361" y="449">Réseau hydrographique</text>
+   ${nommer(riveA,28,174,'Communauté A',true)}
+   ${nommer(riveB,670,317,'Communauté B',false)}
+   ${nommer(exutoire,252,368,'Exutoire',true)}
+   ${nommer(projeter(0,.27),566,77,'Confluence',false)}
+   <path d="M35 393H785" stroke="#d9e3e9"/>
+   <g font-size="13">
+    <rect x="38" y="406" width="15" height="10" fill="#688b70"/><text x="59" y="415">Boisements</text>
+    <rect x="169" y="406" width="15" height="10" fill="#baa369"/><text x="190" y="415">Cultures et semis</text>
+    <rect x="342" y="406" width="15" height="10" fill="#a0bc9b"/><text x="363" y="415">Fond alluvial</text>
+    <path d="M476 411H498" stroke="#568faf" stroke-width="3"/><text x="506" y="415">Cours d’eau</text>
+    <path d="M622 411H645" stroke="#45424a" stroke-width="1.5" stroke-dasharray="4 4"/><text x="653" y="415">Limite communale</text>
    </g>
   </svg>
   <figcaption>Schéma de principe. Usages documentés à <a href="https://www.alimenterre.org/system/files/inline-files/Agrisud_Guide_Agroecologie_2020.pdf#page=49" target="_blank" rel="noopener noreferrer">Limbé</a> et dans le <a href="https://www.haitilibre.com/docs/UNDP-HT-EdudeMycroHydroElectricite_Ravine-du-Sud_Saut-Mathurine-Part_2-20150201.pdf#page=50" target="_blank" rel="noopener noreferrer">bassin de la Ravine du Sud</a>.</figcaption>
