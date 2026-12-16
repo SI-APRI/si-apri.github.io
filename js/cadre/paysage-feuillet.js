@@ -1,13 +1,13 @@
 import {rendreFeuillet} from './feuillet.js';
-import {blocBassin} from './paysage-relief.js?v=bassin-3d';
+import {blocBassin} from './paysage-relief.js?v=usages-bassin';
 
 const contenu = `
 <section class="spread" data-ouverture data-page="paysage">
  <div class="copy">
   <h2>À l’échelle du paysage</h2>
-  <p><strong>Paysage physique.</strong> De part et d’autre de la rivière, versants boisés, terrasses cultivées et plaines inondables se répètent. Le relief, les sols et l’eau relient ces unités agroécologiques dans un même bassin versant.</p>
+  <p><strong>Paysage physique.</strong> On retrouve sur les deux rives des versants et des fonds de vallée reliés par l’eau. Les cultures occupent certaines pentes et des replats alluviaux exposés aux crues. Quelques parcelles sont aménagées en terrasses.</p>
   <p><strong>Paysage administratif.</strong> La limite entre les deux communes traverse le bassin.</p>
-  <p><strong>Paysage fonctionnel.</strong> Les communautés cultivent les terrasses, puisent dans la même rivière et organisent l’accès à l’eau. Leurs liens entre elles et avec le bassin forment le <strong>système socioécologique</strong> étudié par l’APRI.</p>
+  <p><strong>Paysage fonctionnel.</strong> Les communautés cultivent différentes unités du bassin et organisent l’accès à la même rivière. Leurs liens entre elles et avec le bassin forment le <strong>système socioécologique</strong> étudié par l’APRI.</p>
  </div>
  ${blocBassin()}
 </section>
