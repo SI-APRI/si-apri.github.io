@@ -1,7 +1,7 @@
 import {afficherJeu} from './jeu-reboisement.js?v=reglages-reboisement';
 import afficherReference from './document.js?v=janvier-2026';
 import afficherMesure from './mesure-feuillet.js?v=mise-en-page';
-import afficherPaysages from './paysage-feuillet.js?v=bassin-confluences';
+import afficherPaysages from './paysage-feuillet.js?v=vallee-dessinee';
 import afficherBoucles from './boucles-feuillet.js?v=resilience-bassins';
 
 export default async function render(el, apri){
@@ -82,7 +82,10 @@ export default async function render(el, apri){
   #cadre .lecture-diapo .spread[data-page=paysage]{
    grid-template-columns:minmax(0,27fr) minmax(0,73fr);column-gap:clamp(14px,2.3vw,34px);row-gap:14px
   }
-  #cadre .lecture-diapo .bassin-relief svg{max-height:min(455px,calc(var(--lecture-hauteur) - 172px))}
+  #cadre .lecture-diapo .bassin-relief svg{max-height:min(405px,calc(var(--lecture-hauteur) - 182px))}
+  #cadre .legende-vallee{display:flex;justify-content:center;flex-wrap:wrap;gap:5px 14px;font-size:12px;line-height:1.4}
+  #cadre .legende-vallee span::before{content:"";display:inline-block;width:12px;height:7px;margin-right:5px;background:var(--repere)}
+  #cadre .legende-vallee .limite-vallee::before{height:4px;border-top:1px dashed currentColor}
   #cadre .lecture-diapo .diagram figcaption{text-align:center}
   #cadre .lecture-diapo #mesure-indicateurs-echelles{padding:clamp(14px,2vw,26px) 0 10px!important}
   @media(max-width:700px){
