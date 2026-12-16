@@ -1,6 +1,6 @@
-import {afficherJeu} from './jeu-reboisement.js';
+import {afficherJeu} from './jeu-reboisement.js?v=boucle-interactive';
 import afficherReference from './document.js?v=janvier-2026';
-import afficherMesure from './mesure-feuillet.js?v=catalogue-diapositive';
+import afficherMesure from './mesure-feuillet.js?v=capacites';
 import afficherPaysages from './paysage-feuillet.js?v=schemas';
 import afficherBoucles from './boucles-feuillet.js';
 
@@ -11,11 +11,16 @@ export default async function render(el, apri){
   #cadre#cadre#cadre:has(.lecture-cadre .lecture-ecran),
   #cadre#cadre #contenu-cadre#contenu-cadre:has(.lecture-ecran),
   #cadre#cadre#cadre .zone-onglet:has(.lecture-ecran){background:#fff!important}
-  #cadre .zone-onglet:has(.lecture-ecran){padding-top:0!important}
-  #cadre .zone-onglet .lecture-cadre{display:flex;flex-direction:column;min-height:0;height:100%;background:#fff}
+  section.page#cadre:has(.lecture-ecran){padding-block:calc(var(--barre) + 12px) 12px}
+  #cadre#cadre #contenu-cadre#contenu-cadre:has(.lecture-ecran){
+   display:flex;flex-direction:column;height:calc(100dvh - var(--barre) - 24px);
+   min-height:0;overflow:hidden;padding-block:0
+  }
+  #cadre #contenu-cadre .zone-onglet:has(.lecture-ecran){display:flex;flex:1 1 auto;min-height:0;padding-top:0!important}
+  #cadre .zone-onglet .lecture-cadre{display:grid;grid-template-rows:minmax(0,1fr) auto;width:100%;min-height:0;background:#fff}
   #cadre .lecture-cadre .cadre-feuillet{--wash:#fff}
   #cadre .lecture-cadre :is(.indicator-browser,.ib-workspace,.ib-sidebar,.ib-detail,.cad-doc,.cad-pdf,.cad-pdf-pages){background:#fff!important}
-  #cadre .lecture-ecran{overflow-y:auto;min-height:0;flex:1 1 auto;scrollbar-width:thin;background:white}
+  #cadre .lecture-ecran{overflow-y:auto;min-height:0;scrollbar-width:thin;background:white}
   #cadre .lecture-diapo{min-width:0}
   #cadre .lecture-diapo section{min-height:0}
   #cadre .lecture-diapo .cadre-feuillet{padding:clamp(12px,1.7vw,22px)}
@@ -26,7 +31,7 @@ export default async function render(el, apri){
   #cadre .lecture-diapo .capacites-schema li{padding-block:7px}
   #cadre .lecture-diapo .capacites-schema li:not(:last-child)::after{top:30px;bottom:-30px}
   #cadre .lecture-diapo:has([data-ouverture]) .spread{grid-template-columns:minmax(0,40fr) minmax(0,60fr)}
-  #cadre .lecture-commandes{display:flex;align-items:center;justify-content:center;gap:14px;padding:4px 0;flex-shrink:0}
+  #cadre .lecture-commandes{display:flex;align-items:center;justify-content:center;gap:14px;padding:2px 0;background:#fff}
   #cadre .lecture-commandes button{
    width:38px;height:36px;padding:0;border:0;border-radius:6px;
    color:var(--bleu);background:#fff;font:26px/1 system-ui,sans-serif;cursor:pointer
@@ -38,27 +43,40 @@ export default async function render(el, apri){
   #cadre .lecture-progress::-webkit-progress-bar{background:#e6f0f8}
   #cadre .lecture-progress::-webkit-progress-value{background:var(--bleu);border-radius:6px;transition:width 220ms ease}
   #cadre .lecture-progress::-moz-progress-bar{background:var(--bleu);border-radius:6px}
-  #cadre .cad-jeu,#cadre .cad-reference-diapo{padding:clamp(12px,2vw,26px);background:#fff}
-  #cadre .cad-jeu{max-width:980px;margin:auto}
-  #cadre .cad-jeu-actions,#cadre .cad-jeu-bas{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-  #cadre .cad-jeu button{border:1px solid var(--bleu);background:#fff;color:var(--texte);border-radius:6px;padding:7px 14px;font:inherit;cursor:pointer}
-  #cadre .cad-jeu button:hover{background:#f3f8fc}
-  #cadre .cad-jeu button[aria-pressed=true]{background:var(--bleu);color:white}
-  #cadre .cad-jeu button:focus-visible,#cadre .cad-jeu input:focus-visible{outline:2px solid var(--bleu);outline-offset:3px}
-  #cadre .cad-jeu-resultats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:12px;margin:18px 0}
-  #cadre .cad-jeu-resultats>div{padding:10px 0;border-top:1px solid var(--filet)}
-  #cadre .cad-jeu-resultats span{display:block;color:var(--texte-doux);font-size:14px}
-  #cadre .cad-jeu-resultats strong{display:block;margin:3px 0 6px;font-size:20px;color:var(--texte)}
-  #cadre .cad-jeu-resultats progress{width:100%;height:5px;accent-color:var(--bleu)}
-  #cadre .cad-jeu-leviers{display:flex;gap:8px 18px;flex-wrap:wrap;margin:0 0 14px;border:0;padding:0}
-  #cadre .cad-jeu-leviers legend{color:var(--texte-doux);margin-bottom:8px;font-size:14px}
-  #cadre .cad-jeu-leviers label{display:flex;align-items:center;gap:6px;font-size:14px}
-  #cadre .cad-jeu-leviers input{accent-color:var(--bleu)}
-  #cadre .cad-jeu-bilan{flex:1;min-height:1.4em;margin:0}
-  #cadre .cad-jeu-bas .cad-jeu-reset{border:0;min-width:40px;padding:4px;font-size:21px}
+  #cadre .cad-reference-diapo{padding:clamp(12px,2vw,26px);background:#fff}
+  #cadre #cadre-lecture-tester:not([hidden]){display:grid;align-content:center;min-height:100%}
+  #cadre .cad-jeu{
+   display:grid;grid-template-columns:minmax(0,290px) minmax(0,470px);gap:clamp(16px,5vw,72px);
+   align-items:center;justify-content:center;max-width:980px;margin:auto;padding:12px clamp(4px,2vw,24px)
+  }
+  #cadre .cad-jeu h2{font-size:clamp(25px,3vw,38px);font-weight:500;line-height:1.1;margin:0 0 5px}
+  #cadre .cad-jeu small{color:var(--texte-doux);font-size:13px}
+  #cadre .cad-jeu-leviers{display:grid;gap:7px;margin:14px 0}
+  #cadre .cad-jeu-leviers label{display:block;color:var(--texte);font-size:13px;font-weight:500}
+  #cadre .cad-jeu-leviers label span{float:right;color:var(--texte-doux);font-variant-numeric:tabular-nums}
+  #cadre .cad-jeu-leviers input{display:block;width:100%;margin:1px 0 0;height:20px;accent-color:var(--bleu);cursor:pointer}
+  #cadre .cad-jeu-actions{display:flex;gap:9px;align-items:center}
+  #cadre .cad-jeu-actions button{
+   border:1px solid var(--bleu);border-radius:6px;background:var(--bleu);color:white;
+   min-height:36px;padding:5px 12px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer
+  }
+  #cadre .cad-jeu-actions button:hover{filter:brightness(.88)}
+  #cadre .cad-jeu-actions [data-reset]{background:white;color:var(--bleu);border:0;font-size:21px}
+  #cadre .cad-jeu :is(button,input):focus-visible{outline:2px solid var(--bleu);outline-offset:3px}
+  #cadre .cad-jeu-schema{display:block;width:100%;max-height:100%;height:auto}
+  #cadre .cad-jeu-schema text{text-anchor:middle;fill:var(--texte);font-size:16px;font-weight:500}
+  #cadre .cad-jeu-liens line{stroke:var(--bleu);stroke-width:1.5}
+  #cadre .cad-jeu-liens text{paint-order:stroke;stroke:#fff;stroke-width:9;fill:var(--bleu);font-weight:700}
+  #cadre .cad-jeu-facteurs circle{fill:var(--bleu-pale);stroke:var(--bleu);stroke-width:1.4;transition:r 280ms ease-out}
+  #cadre .cad-jeu-schema .cad-jeu-valeur{font-size:25px;font-weight:600;font-variant-numeric:tabular-nums}
+  #cadre .cad-jeu-annonce{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  @media(max-width:650px){
+   #cadre .cad-jeu{grid-template-columns:minmax(0,440px);gap:2px}
+   #cadre .cad-jeu-schema{grid-row:1}
+   #cadre .cad-jeu-leviers{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
+  }
   #cadre .lecture-diapo.est-animee{animation:cadre-entree-diapo 260ms ease-out}
   @keyframes cadre-entree-diapo{from{opacity:.25;transform:translateY(var(--sens,12px))}to{opacity:1;transform:translateY(0)}}
-  @media(max-width:1100px){#cadre .lecture-ecran{max-height:70dvh}}
   @media(prefers-reduced-motion:reduce){#cadre .lecture-diapo.est-animee{animation:none}}
  `;
  const lecture = apri.h(`<div class="lecture-cadre" role="region" aria-label="Présentation du cadre de résilience">
