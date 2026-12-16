@@ -1,108 +1,161 @@
-const rive = t => .50 + .065 * Math.sin(5.5*t+.35);
-const bandes = [-1,-.59,-.25,-.045,.045,.25,.59,1];
-const palette = [
- [119,151,123],[201,178,117],[167,198,179],[84,151,182],
- [167,198,179],[201,178,117],[119,151,123]
-];
+const foret = [104,139,112];
+const culture = [186,163,105];
+const plaine = [160,188,155];
 
-function projeter(u,t){
- const centre = rive(t);
- const x = centre + u*(u<0 ? centre : 1-centre);
- const altitude = .22*(1-t) + Math.abs(u)**1.47*(.83+.095*Math.sin(5*t+2*u)+.04*Math.cos(9*t+3*u));
- return [90+485*x+94*t,117+133*t+38*x-105*altitude];
+function relief(u,t){
+ const versant = Math.sign(u);
+ const distance = Math.abs(u);
+ const crete = .70+.065*Math.sin(7*t+2*versant);
+ const coteau = Math.exp(-((distance-crete)**2)/.11)*(1-Math.exp(-(distance**2)/.13));
+ const collines = 1+.20*Math.cos(7.5*t+1.4*versant)+.12*Math.sin(16*t-2*versant);
+ return .08+.21*(1-t)+.74*coteau*collines;
+}
+
+function projeter(u,t,altitude=relief(u,t)){
+ return [345+225*(u+.12*Math.sin(6.4*t+.3))-138*(t-.5),159+42*u+174*t-91*altitude];
 }
 
 function chemin(points){
  return points.map(([x,y],i)=>(i ? 'L' : 'M')+x.toFixed(1)+' '+y.toFixed(1)).join(' ');
 }
 
-function echantillonner(f,n=24){
+function profil(f,n=40){
  return Array.from({length:n+1},(_,i)=>f(i/n));
 }
 
-function surface(){
- const face = [];
- for(let rang=0;rang<26;rang++){
-  const t = rang/26, t2 = (rang+1)/26;
-  palette.forEach((couleur,i)=>{
-   const gauche = bandes[i], droite = bandes[i+1];
-   for(let col=0;col<5;col++){
-    const u = gauche+(droite-gauche)*col/5;
-    const u2 = gauche+(droite-gauche)*(col+1)/5;
-    const relief = Math.sin(10*t+5*u)*Math.sin(7*t-6*u);
-    const eclat = (u<0 ? 6 : -6) + 10*relief + 4*Math.cos(20*t+5*u);
-    const ton = 'rgb('+couleur.map(c=>Math.round(c+eclat)).join(' ')+')';
-    const trace = chemin([projeter(u,t),projeter(u2,t),projeter(u2,t2),projeter(u,t2)]);
-    face.push(`<path d="${trace}Z" fill="${ton}" stroke="${ton}" stroke-width=".55"/>`);
+function teinte(u,t){
+ const distance = Math.abs(u);
+ const base = distance>.61 ? foret : distance>.21 ? culture : plaine;
+ const penteX = (relief(u+.02,t)-relief(u-.02,t))/.04;
+ const penteY = (relief(u,t+.02)-relief(u,t-.02))/.04;
+ const ombre = 22*Math.tanh(.75*penteX+.25*penteY);
+ const variation = 4*Math.sin(29*u+9*t)*Math.cos(31*t);
+ return 'rgb('+base.map(c=>Math.round(c+ombre+variation)).join(' ')+')';
+}
+
+function maillage(){
+ const limites = [-1,-.61,-.21,0,.21,.61,1];
+ const resultat = [];
+ for(let j=0;j<42;j++){
+  const t = j/42, suivant = (j+1)/42;
+  limites.slice(0,-1).forEach((gauche,k)=>{
+   const droite = limites[k+1];
+   for(let i=0;i<7;i++){
+    const u = gauche+(droite-gauche)*i/7;
+    const v = gauche+(droite-gauche)*(i+1)/7;
+    const tracé = chemin([projeter(u,t),projeter(v,t),projeter(v,suivant),projeter(u,suivant)]);
+    const couleur = teinte((u+v)/2,(t+suivant)/2);
+    resultat.push(`<path d="${tracé}Z" fill="${couleur}" stroke="${couleur}" stroke-width=".55"/>`);
    }
   });
  }
- return face.join('');
+ return resultat.join('');
 }
 
-function bord(points,profondeur){
- const base = points.map(([x,y])=>[x,y+profondeur]).reverse();
- return chemin(points.concat(base))+'Z';
+function tranche(f){
+ return chemin(profil((i)=>f(i)).concat(profil((i)=>f(1-i,-.22))))+'Z';
 }
 
-function repere(u,t,x,y,nom,alignement){
- const position = projeter(u,t);
- const trait = chemin([position,[x,y+9],[x,y+4]]);
- return `<path d="${trait}" fill="none" stroke="#264452" stroke-width="1.1"/>
-  <circle cx="${position[0]}" cy="${position[1]}" r="4.8" fill="#264452" stroke="white" stroke-width="2"/>
-  <text x="${x}" y="${y}" text-anchor="${alignement}" font-size="16" font-weight="650">${nom}</text>`;
+function ruisseau(trace,largeur){
+ return `<path d="${chemin(profil(trace))}" fill="none" stroke="#497e9f" stroke-width="${largeur+1.3}" stroke-linecap="round"/>
+  <path d="${chemin(profil(trace))}" fill="none" stroke="#9bcbe1" stroke-width="${largeur}" stroke-linecap="round"/>`;
+}
+
+function vegetation(){
+ const arbres = [];
+ for(let i=0;i<12;i++){
+  for(const cote of [-1,1]){
+   for(let j=0;j<4;j++){
+    const u = cote*(.66+.076*j+.026*Math.sin(6*i+j));
+    const t = .08+i*.073+.017*Math.cos(4*i+6*j);
+    if((i*11+j*19)%7===2) continue;
+    const [x,y] = projeter(u,t);
+    const taille = .61+.12*Math.cos(i*6+j*3)+.08*j;
+    arbres.push({y,svg:`<use href="#bassin-arbre" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${taille.toFixed(2)})"/>`});
+   }
+  }
+ }
+ return arbres.sort((a,b)=>a.y-b.y).map(({svg})=>svg).join('');
+}
+
+function parcelles(){
+ const traits = [];
+ for(const cote of [-1,1]){
+  for(let i=0;i<13;i++){
+   const t = .13+.062*i;
+   const u0 = cote*(.27+.03*Math.sin(8*i));
+   const u1 = cote*(.55+.035*Math.cos(5*i));
+   traits.push(chemin(profil(k=>projeter(u0+(u1-u0)*k,t+.026*k),12)));
+  }
+ }
+ return traits.map(trace=>`<path d="${trace}"/>`).join('');
+}
+
+function nommer([x,y],lx,ly,nom,gauche){
+ const coude = gauche ? lx+99 : lx-15;
+ return `<path d="M${x} ${y} L${coude} ${ly-5} H${gauche ? lx+86 : lx-8}" stroke="#536572" stroke-width="1.2" fill="none"/>
+ <text x="${lx}" y="${ly}" class="bassin-legende-forte">${nom}</text>`;
 }
 
 export function blocBassin(){
- const devant = echantillonner(i=>projeter(2*i-1,1),60);
- const cote = echantillonner(i=>projeter(1,i));
- const limite = chemin(echantillonner(i=>projeter(2*i-1,.50+.13*Math.sin(i*4)+.12*i)));
- const liens = [projeter(-.43,.76),projeter(.46,.33)];
- const echange = `M${liens[0].join(' ')} Q342 241 409 187 T${liens[1].join(' ')}`;
- const affluents = [
-  chemin(echantillonner(i=>projeter(-.89*(1-i),.08+.34*i))),
-  chemin(echantillonner(i=>projeter(.85*(1-i),.12+.51*i)))
- ];
+ const riveA = projeter(-.39,.37), riveB = projeter(.39,.78);
+ const exutoire = projeter(0,1);
+ const lien = `M${riveA.join(' ')} Q383 220 ${riveB.join(' ')}`;
+ const limite = chemin(profil(i=>projeter(2*i-1,.56+.10*Math.sin(i*4.7))));
+ const devant = (i,z)=>projeter(-1+2*i,1,z);
+ const droite = (i,z)=>projeter(1,i,z);
  return `<figure class="diagram paysage-schema bassin-relief">
-  <svg viewBox="0 0 700 350" role="img" aria-labelledby="bassin-titre bassin-description">
-   <title id="bassin-titre">Bloc-diagramme du paysage fonctionnel d’un bassin versant</title>
-   <desc id="bassin-description">Des versants boisés, des terrasses cultivées et des plaines inondables se répètent sur les deux rives. Une limite communale traverse le bassin. Les deux communautés sont reliées par leurs usages de l’eau et les règles qu’elles partagent.</desc>
+  <svg viewBox="0 0 690 451" role="img" aria-labelledby="bassin-titre bassin-description">
+   <title id="bassin-titre">Le paysage fonctionnel d’un bassin versant en trois dimensions</title>
+   <desc id="bassin-description">Des versants boisés, des terrasses cultivées et des plaines inondables se répètent sur les deux rives. Les affluents rejoignent la rivière qui s’écoule vers l’exutoire. Une limite communale traverse le bassin. Les deux communautés sont liées par les usages de l’eau et leurs règles communes.</desc>
    <defs>
-    <linearGradient id="bassin-tranche" x2="0" y2="1" gradientUnits="objectBoundingBox">
-     <stop stop-color="#bcaa92"/><stop offset="1" stop-color="#958471"/>
+    <linearGradient id="bassin-sol" x2="0" y2="1">
+     <stop stop-color="#bdac93"/><stop offset="1" stop-color="#8f806e"/>
     </linearGradient>
-    <marker id="bassin-lien" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto-start-reverse">
-     <path d="M0 0 7 3.5 0 7Z" fill="#204e74"/>
+    <marker id="bassin-cooperation" markerWidth="8" markerHeight="8" refX="6.2" refY="4" orient="auto-start-reverse">
+     <path d="M0 0 8 4 0 8Z" fill="#224e6e"/>
     </marker>
+    <g id="bassin-arbre">
+     <ellipse cx="2" cy="0" rx="5.6" ry="2.1" fill="#263d32" opacity=".26"/>
+     <path d="M0 0V-7" stroke="#5e513e" stroke-width="1"/>
+     <path d="M-5-5Q-5-9-2-9Q-3-13 1-14Q4-14 5-10Q8-9 6-5Q4-2 0-3Q-4-2-5-5Z" fill="#557a57"/>
+     <path d="M-4-7Q-3-9-1-9Q-2-12 1-13Q2-13 3-10Q2-7-1-6Z" fill="#92ac80"/>
+    </g>
+    <style>
+     .bassin-legende-forte{font-size:15px;font-weight:650;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+    </style>
    </defs>
-   <path d="${bord(cote,25)}" fill="#8b8275" stroke="#746b5e" stroke-width="1"/>
-   <path d="${bord(devant,25)}" fill="url(#bassin-tranche)" stroke="#746b5e" stroke-width="1"/>
-   <path d="${chemin(devant.map(([x,y])=>[x,y+13]))}" fill="none" stroke="#ddd0bd" stroke-width="1.1" opacity=".7"/>
-   ${surface()}
-   <g fill="none" stroke="#384e44" stroke-opacity=".32" stroke-width=".8">
-    ${[-.92,-.80,-.69,-.59,-.25,.25,.59,.69,.80,.92].map(u=>`<path d="${chemin(echantillonner(t=>projeter(u,t)))}"/>`).join('')}
-    ${Array.from({length:8},(_,i)=>i/9+.08).map(t=>`<path d="${chemin(echantillonner(i=>projeter(-.59+i*.34,t+i*.018),8))}"/><path d="${chemin(echantillonner(i=>projeter(.25+i*.34,t-i*.018),8))}"/>`).join('')}
-   </g>
-   <g fill="none" stroke="#437d9c" stroke-width="2" stroke-linecap="round">
-    ${affluents.map(trace=>`<path d="${trace}"/>`).join('')}
-   </g>
-   <path d="${limite}" fill="none" stroke="white" stroke-width="4" stroke-dasharray="5 5"/>
-   <path d="${limite}" fill="none" stroke="#37424a" stroke-width="1.7" stroke-dasharray="5 5"/>
-   <path d="${echange}" fill="none" stroke="white" stroke-width="5"/>
-   <path d="${echange}" fill="none" stroke="#204e74" stroke-width="2.2" marker-start="url(#bassin-lien)" marker-end="url(#bassin-lien)"/>
-   ${repere(-.43,.76,128,215,'Communauté A','middle')}
-   ${repere(.46,.33,523,24,'Communauté B','middle')}
-   <path d="M408 273 437 290H461" fill="none" stroke="#526c7b" stroke-width="1"/>
-   <text x="468" y="295" font-size="15">Rivière</text>
-   <path d="M30 306H670" stroke="#d9e3e9"/>
-   <g font-size="14">
-    <rect x="31" y="317" width="15" height="10" fill="#77977b"/><text x="53" y="327">Versants boisés</text>
-    <rect x="214" y="317" width="15" height="10" fill="#c9b275"/><text x="236" y="327">Terrasses cultivées</text>
-    <rect x="422" y="317" width="15" height="10" fill="#a7c6b3"/><text x="444" y="327">Plaines inondables</text>
-    <path d="M31 342H52" stroke="#37424a" stroke-width="1.7" stroke-dasharray="4 4"/><text x="60" y="347">Limite entre les communes</text>
-    <path d="M342 342H369" stroke="#204e74" stroke-width="1.6" marker-start="url(#bassin-lien)" marker-end="url(#bassin-lien)"/>
-    <text x="380" y="347" font-weight="650">Usages de l’eau et règles partagées</text>
+   <path d="${tranche(droite)}" fill="#91816b" stroke="#796d5c" stroke-width="1"/>
+   <path d="${tranche(devant)}" fill="url(#bassin-sol)" stroke="#796d5c" stroke-width="1"/>
+   <path d="${chemin(profil(i=>devant(i,-.15)))} ${chemin(profil(i=>droite(i,-.15)))}" fill="none" stroke="#d4c4af" stroke-width="1" opacity=".65"/>
+   ${maillage()}
+   <g fill="none" stroke="#806b42" stroke-width="1" stroke-opacity=".62">${parcelles()}</g>
+   ${ruisseau(i=>projeter(0,.09+.91*i),5.2)}
+   ${ruisseau(i=>projeter(-.77*(1-i),.17+.24*i),2.4)}
+   ${ruisseau(i=>projeter(.78*(1-i),.12+.40*i),2.3)}
+   ${ruisseau(i=>projeter(-.73*(1-i),.66+.15*i),1.8)}
+   ${vegetation()}
+   <path d="${limite}" stroke="#fff" stroke-width="3.7" stroke-dasharray="5 5" fill="none"/>
+   <path d="${limite}" stroke="#45424a" stroke-width="1.6" stroke-dasharray="5 5" fill="none"/>
+   <path d="${lien}" stroke="#fff" stroke-width="6" fill="none"/>
+   <path d="${lien}" stroke="#224e6e" stroke-width="2.2" fill="none" marker-start="url(#bassin-cooperation)" marker-end="url(#bassin-cooperation)"/>
+   ${nommer(riveA,41,107,'Communauté A',true)}
+   ${nommer(riveB,524,316,'Communauté B',false)}
+   ${liensCommunautes(riveA,riveB)}
+   ${nommer(exutoire,182,358,'Exutoire',true)}
+   <path d="M34 405H654" stroke="#d9e3e9"/>
+   <g font-size="15">
+    <rect x="35" y="418" width="16" height="10" rx="1" fill="#688b70"/><text x="59" y="428">Versants boisés</text>
+    <rect x="218" y="418" width="16" height="10" rx="1" fill="#baa369"/><text x="242" y="428">Terrasses cultivées</text>
+    <rect x="438" y="418" width="16" height="10" rx="1" fill="#a0bc9b"/><text x="462" y="428">Plaines inondables</text>
+    <path d="M35 444H56" stroke="#45424a" stroke-width="1.7" stroke-dasharray="4 4"/><text x="65" y="449">Limite communale</text>
+    <path d="M318 444H347" stroke="#224e6e" stroke-width="1.7" marker-start="url(#bassin-cooperation)" marker-end="url(#bassin-cooperation)"/>
+    <text x="361" y="449" font-weight="650">Usages de l’eau et règles partagées</text>
    </g>
   </svg>
  </figure>`;
+}
+
+function liensCommunautes(...points){
+ return points.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5.5" fill="#224e6e" stroke="white" stroke-width="2"/>`).join('');
 }
