@@ -9,6 +9,7 @@ export default async function render(el, apri){
   #cadre .zone-onglet .lecture-cadre{display:flex;flex-direction:column;min-height:0;height:100%}
   #cadre .lecture-ecran{overflow-y:auto;min-height:0;flex:1 1 auto;scrollbar-width:thin;background:white}
   #cadre .lecture-diapo{min-width:0}
+  #cadre .lecture-diapo section{min-height:0}
   #cadre .lecture-diapo .cadre-feuillet{padding:clamp(12px,1.7vw,22px)}
   #cadre .lecture-diapo .spread{border:0;margin:0;padding:0;align-items:center;gap:clamp(18px,4vw,52px)}
   #cadre .lecture-diapo [data-ouverture] .copy{min-height:0;margin:0;padding:clamp(18px,3vw,36px)}
