@@ -9,10 +9,13 @@ export default async function render(el, apri){
   #cadre .zone-onglet .lecture-cadre{display:flex;flex-direction:column;min-height:0;height:100%}
   #cadre .lecture-ecran{overflow-y:auto;min-height:0;flex:1 1 auto;scrollbar-width:thin;background:white}
   #cadre .lecture-diapo{min-width:0}
-  #cadre .lecture-diapo .cadre-feuillet{padding:clamp(14px,2.5vw,32px)}
+  #cadre .lecture-diapo .cadre-feuillet{padding:clamp(12px,1.7vw,22px)}
   #cadre .lecture-diapo .spread{border:0;margin:0;padding:0;align-items:center;gap:clamp(18px,4vw,52px)}
   #cadre .lecture-diapo [data-ouverture] .copy{min-height:0;margin:0;padding:clamp(18px,3vw,36px)}
   #cadre .lecture-diapo [data-ouverture] .copy h2{font-size:clamp(30px,4vw,56px);margin-bottom:16px}
+  #cadre .lecture-diapo .capacites-schema{padding-block:4px}
+  #cadre .lecture-diapo .capacites-schema li{padding-block:7px}
+  #cadre .lecture-diapo .capacites-schema li:not(:last-child)::after{top:30px;bottom:-30px}
   #cadre .lecture-diapo:has([data-ouverture]) .spread{grid-template-columns:minmax(0,40fr) minmax(0,60fr)}
   #cadre .lecture-commandes{
    display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0 0;
@@ -59,7 +62,7 @@ export default async function render(el, apri){
   const catalogue = conteneur.querySelector('#mesure-indicateurs-echelles');
   if(catalogue) ajouterDiapo(ecran, diapositives, catalogue);
  }
- el.replaceChildren(styles, styleFeuillet, lecture);
+ el.replaceChildren(styleFeuillet, styles, lecture);
  piloter(lecture, ecran, diapositives);
  await attente;
 }
