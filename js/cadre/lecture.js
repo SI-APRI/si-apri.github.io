@@ -11,13 +11,18 @@ export default async function render(el, apri){
   #cadre#cadre #contenu-cadre#contenu-cadre:has(.lecture-ecran),
   #cadre#cadre#cadre .zone-onglet:has(.lecture-ecran){background:#fff!important}
   section.page#cadre:has(.lecture-ecran){
-   padding:calc(var(--barre) + 22px) clamp(16px,8vw,146px) 16px
+   padding-block:calc(var(--barre) + 22px) 16px
   }
   #cadre .legende-photo:where([data-legende=cadre]){margin-top:clamp(24px,5vh,48px)}
   #cadre#cadre #contenu-cadre#contenu-cadre:has(.lecture-ecran){
-   --lecture-hauteur:min(470px,calc(100dvh - var(--barre) - 44px));
+   /* La carte du Territoire garde au moins 420 px, plus la bordure du cadre. */
+   --hauteur-min-cadre:440px;
+   --lecture-hauteur:max(var(--hauteur-min-cadre),calc(100dvh - var(--barre) - 54px));
    display:flex;flex-direction:column;height:var(--lecture-hauteur);
-   max-width:1040px;min-height:0;overflow:hidden;padding:0 clamp(12px,2.8vw,36px)
+   min-height:0;overflow:hidden;padding:0 clamp(14px,4vw,56px)
+  }
+  @media(max-width:1100px){
+   #cadre#cadre #contenu-cadre#contenu-cadre:has(.lecture-ecran){--hauteur-min-cadre:432px}
   }
   #cadre #contenu-cadre .zone-onglet:has(.lecture-ecran){display:flex;flex:1 1 auto;min-height:0;padding-top:0!important}
   #cadre .zone-onglet .lecture-cadre{display:grid;grid-template-rows:minmax(0,1fr) auto;width:100%;min-height:0;background:#fff}
@@ -42,6 +47,15 @@ export default async function render(el, apri){
   #cadre .lecture-diapo .spread :is(.copy,figure){grid-row:2}
   #cadre .lecture-diapo [data-ouverture] .copy{min-height:0;margin:0;padding:0}
   #cadre .lecture-diapo .copy p{max-width:48ch}
+  #cadre .lecture-diapo #mesure-capacites{grid-template-columns:minmax(0,46fr) minmax(0,54fr)}
+  #cadre .lecture-diapo #mesure-capacites .copy p{
+   max-width:37ch;font-size:clamp(16px,1.6vw,22px);line-height:1.55
+  }
+  #cadre .lecture-diapo #mesure-capacites .copy p+p{margin-top:14px}
+  #cadre .lecture-diapo #mesure-capacites .capacites-schema{width:min(100%,480px)}
+  #cadre .lecture-diapo #mesure-capacites .capacites-schema li span:not(.capacites-moment){
+   font-size:clamp(13px,1.25vw,17px)
+  }
   #cadre .lecture-diapo .capacites-schema{padding-block:3px}
   #cadre .lecture-diapo .capacites-schema li{padding-block:7px}
   #cadre .lecture-diapo .capacites-schema li:not(:last-child)::after{top:30px;bottom:-30px}
