@@ -55,7 +55,7 @@ const contenu = `
  ${leviers}
 </section>
 <section class="spread flip" data-page="basculement">
- <div class="copy"><h2>Quand la restauration s’entretient</h2><p>Si la repousse dépasse durablement les pertes, les arbres peuvent mieux protéger les sols. Des revenus renforcés peuvent à leur tour diminuer le recours au bois.</p><p>Le point de bascule dépend des conditions locales. Une boucle renforçante peut entretenir la dégradation aussi bien que la restauration.</p><a href="#cadre/tester">Explorer l’exemple dans « Tester le concept »</a></div>
+ <div class="copy"><h2>Quand la restauration s’entretient</h2><p>Si la repousse dépasse durablement les pertes, les arbres peuvent mieux protéger les sols. Des revenus renforcés peuvent à leur tour diminuer le recours au bois.</p><p>Le point de bascule dépend des conditions locales. Une boucle renforçante peut entretenir la dégradation aussi bien que la restauration.</p></div>
  ${restauration}
 </section>
 `;

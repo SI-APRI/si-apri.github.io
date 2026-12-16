@@ -1,20 +1,23 @@
-import {afficherJeu} from './jeu-reboisement.js?v=equilibre-reseau';
+import {afficherJeu} from './jeu-reboisement.js?v=feuillet-compact';
 import afficherReference from './document.js?v=janvier-2026';
 import afficherMesure from './mesure-feuillet.js?v=capacites';
 import afficherPaysages from './paysage-feuillet.js?v=schemas';
-import afficherBoucles from './boucles-feuillet.js';
+import afficherBoucles from './boucles-feuillet.js?v=feuillet-compact';
 
 export default async function render(el, apri){
  const styles = document.createElement('style');
  styles.textContent = `
   #cadre .zone-onglet:has(.lecture-cadre){overflow:hidden!important;overscroll-behavior:auto}
-  #cadre#cadre#cadre:has(.lecture-cadre .lecture-ecran),
   #cadre#cadre #contenu-cadre#contenu-cadre:has(.lecture-ecran),
   #cadre#cadre#cadre .zone-onglet:has(.lecture-ecran){background:#fff!important}
-  section.page#cadre:has(.lecture-ecran){padding-block:calc(var(--barre) + 12px) 12px}
+  section.page#cadre:has(.lecture-ecran){
+   padding:calc(var(--barre) + 22px) clamp(16px,8vw,146px) 16px
+  }
+  #cadre .legende-photo:where([data-legende=cadre]){margin-top:clamp(24px,5vh,48px)}
   #cadre#cadre #contenu-cadre#contenu-cadre:has(.lecture-ecran){
-   display:flex;flex-direction:column;height:calc(100dvh - var(--barre) - 24px);
-   min-height:0;overflow:hidden;padding-block:0
+   --lecture-hauteur:min(470px,calc(100dvh - var(--barre) - 44px));
+   display:flex;flex-direction:column;height:var(--lecture-hauteur);
+   max-width:1040px;min-height:0;overflow:hidden;padding:0 clamp(12px,2.8vw,36px)
   }
   #cadre #contenu-cadre .zone-onglet:has(.lecture-ecran){display:flex;flex:1 1 auto;min-height:0;padding-top:0!important}
   #cadre .zone-onglet .lecture-cadre{display:grid;grid-template-rows:minmax(0,1fr) auto;width:100%;min-height:0;background:#fff}
@@ -22,16 +25,37 @@ export default async function render(el, apri){
   #cadre .lecture-cadre :is(.indicator-browser,.ib-workspace,.ib-sidebar,.ib-detail,.cad-doc,.cad-pdf,.cad-pdf-pages){background:#fff!important}
   #cadre .lecture-ecran{overflow-y:auto;min-height:0;scrollbar-width:thin;background:white}
   #cadre .lecture-diapo{min-width:0}
-  #cadre .lecture-diapo section{min-height:0}
-  #cadre .lecture-diapo .cadre-feuillet{padding:clamp(12px,1.7vw,22px)}
-  #cadre .lecture-diapo .spread{border:0;margin:0;padding:0;align-items:center;gap:clamp(18px,4vw,52px)}
-  #cadre .lecture-diapo [data-ouverture] .copy{min-height:0;margin:0;padding:clamp(18px,3vw,36px)}
-  #cadre .lecture-diapo [data-ouverture] .copy h2{font-size:clamp(30px,4vw,56px);margin-bottom:16px}
-  #cadre .lecture-diapo .capacites-schema{padding-block:4px}
+  #cadre .lecture-diapo section{min-height:0;scroll-snap-align:none}
+  #cadre .lecture-diapo:not([hidden]):has(.cadre-feuillet){display:grid;min-height:100%}
+  #cadre .lecture-diapo .cadre-feuillet{display:grid;padding:clamp(14px,2vw,26px) 0 10px}
+  #cadre .lecture-diapo .spread{
+   display:grid;grid-template-rows:auto minmax(min-content,1fr);row-gap:12px;
+   align-items:center;column-gap:clamp(18px,3.7vw,44px);border:0;margin:0;padding:0
+  }
+  #cadre .lecture-diapo .lecture-titre,
+  #cadre :is(#mesure-indicateurs-echelles,.cad-reference-diapo) h2{
+   grid-column:1/-1;grid-row:1;margin:0;align-self:start;
+   color:var(--texte);font:400 clamp(27px,3.6vw,45px)/1.08 Georgia,'Times New Roman',serif;
+   letter-spacing:-.037em
+  }
+  #cadre :is(#mesure-indicateurs-echelles,.cad-reference-diapo) h2{margin-bottom:12px}
+  #cadre .lecture-diapo .spread :is(.copy,figure){grid-row:2}
+  #cadre .lecture-diapo [data-ouverture] .copy{min-height:0;margin:0;padding:0}
+  #cadre .lecture-diapo .copy p{max-width:48ch}
+  #cadre .lecture-diapo .capacites-schema{padding-block:3px}
   #cadre .lecture-diapo .capacites-schema li{padding-block:7px}
   #cadre .lecture-diapo .capacites-schema li:not(:last-child)::after{top:30px;bottom:-30px}
-  #cadre .lecture-diapo:has([data-ouverture]) .spread{grid-template-columns:minmax(0,40fr) minmax(0,60fr)}
-  #cadre .lecture-commandes{display:flex;align-items:center;justify-content:center;gap:14px;padding:2px 0;background:#fff}
+  #cadre .lecture-diapo .diagram svg{
+   min-height:0;max-height:min(290px,calc(var(--lecture-hauteur) - 150px))
+  }
+  #cadre .lecture-diapo .diagram figcaption{text-align:center}
+  #cadre .lecture-diapo #mesure-indicateurs-echelles{padding:clamp(14px,2vw,26px) 0 10px!important}
+  @media(max-width:700px){
+   section.page#cadre:has(.lecture-ecran){padding-inline:16px}
+   #cadre .lecture-diapo .spread{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+   #cadre .lecture-diapo .diagram svg{max-height:230px}
+  }
+  #cadre .lecture-commandes{display:flex;align-items:center;justify-content:center;gap:14px;padding:0;background:#fff;border-top:1px solid var(--filet)}
   #cadre .lecture-commandes button{
    width:38px;height:36px;padding:0;border:0;border-radius:6px;
    color:var(--bleu);background:#fff;font:26px/1 system-ui,sans-serif;cursor:pointer
@@ -43,13 +67,15 @@ export default async function render(el, apri){
   #cadre .lecture-progress::-webkit-progress-bar{background:#e6f0f8}
   #cadre .lecture-progress::-webkit-progress-value{background:var(--bleu);border-radius:6px;transition:width 220ms ease}
   #cadre .lecture-progress::-moz-progress-bar{background:var(--bleu);border-radius:6px}
-  #cadre .cad-reference-diapo{padding:clamp(12px,2vw,26px);background:#fff}
-  #cadre #cadre-lecture-tester:not([hidden]){display:grid;align-content:center;min-height:100%}
+  #cadre .cad-reference-diapo{padding:clamp(14px,2vw,26px) 0 8px;background:#fff}
+  #cadre .cad-reference-diapo .cad-pdf{min-height:100px;height:calc(var(--lecture-hauteur) - 190px)}
+  #cadre #cadre-lecture-tester:not([hidden]){display:grid;min-height:100%}
+  #cadre #cadre-lecture-tester:not([hidden]) > div{display:grid}
   #cadre .cad-jeu{
-   display:grid;grid-template-columns:minmax(0,290px) minmax(0,470px);gap:clamp(16px,5vw,72px);
-   align-items:center;justify-content:center;max-width:980px;margin:auto;padding:12px clamp(4px,2vw,24px)
+   display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);
+   grid-template-rows:auto minmax(min-content,1fr);gap:8px clamp(18px,4vw,58px);
+   align-items:center;padding:clamp(14px,2vw,26px) 0 10px
   }
-  #cadre .cad-jeu h2{font-size:clamp(25px,3vw,34px);font-weight:500;line-height:1.1;margin:0 0 5px}
   #cadre .cad-jeu small{color:var(--texte-doux);font-size:13px}
   #cadre .cad-jeu-leviers{display:grid;gap:7px;margin:14px 0}
   #cadre .cad-jeu-leviers label{display:block;color:var(--texte);font-size:13px;font-weight:500}
@@ -63,7 +89,7 @@ export default async function render(el, apri){
   #cadre .cad-jeu-actions button:hover{filter:brightness(.88)}
   #cadre .cad-jeu-actions [data-reset]{background:white;color:var(--bleu);border:0;font-size:21px}
   #cadre .cad-jeu :is(button,input):focus-visible{outline:2px solid var(--bleu);outline-offset:3px}
-  #cadre .cad-jeu-schema{display:block;width:100%;max-height:100%;height:auto}
+  #cadre .cad-jeu-schema{display:block;width:100%;max-height:min(320px,calc(var(--lecture-hauteur) - 128px));height:auto}
   #cadre .cad-jeu-schema text{text-anchor:middle;fill:var(--texte);font-size:16px;font-weight:500}
   #cadre .cad-jeu-liens > g > path{stroke:var(--bleu);stroke-width:1.5}
   #cadre .cad-jeu-liens text{paint-order:stroke;stroke:#fff;stroke-width:9;fill:var(--bleu);font-weight:700}
@@ -71,9 +97,9 @@ export default async function render(el, apri){
   #cadre .cad-jeu-schema .cad-jeu-valeur{font-size:25px;font-weight:600;font-variant-numeric:tabular-nums}
   #cadre .cad-jeu [aria-disabled=true]{opacity:.72;cursor:default}
   #cadre .cad-jeu .cad-jeu-statut{margin:7px 0 0;min-height:1.5em;font-size:13px;color:var(--texte-doux)}
-  @media(max-width:650px){
-   #cadre .cad-jeu{grid-template-columns:minmax(0,440px);gap:2px}
-   #cadre .cad-jeu-schema{grid-row:1}
+  @media(max-width:700px){
+   #cadre .cad-jeu{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:12px}
+   #cadre .cad-jeu-schema{grid-row:2;max-height:240px}
    #cadre .cad-jeu-leviers{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
   }
   #cadre .lecture-diapo.est-animee{animation:cadre-entree-diapo 260ms ease-out}
@@ -102,6 +128,11 @@ export default async function render(el, apri){
   for(const [indice, section] of sections.entries()){
    const habillage = document.createElement('div');
    habillage.className = article.className;
+   const titre = section.querySelector('.copy > h2, .copy > div > h2');
+   if(titre){
+    titre.classList.add('lecture-titre');
+    section.prepend(titre);
+   }
    habillage.append(section);
    ajouterDiapo(ecran, diapositives, habillage, indice===0 ? 'cadre-lecture-'+id : section.id);
   }
