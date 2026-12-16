@@ -1,105 +1,291 @@
-// Bloc-diagramme conceptuel. Les confluences partagent les mêmes coordonnées.
-const surface = 'M73 255C101 232 112 207 135 181L166 140C189 109 217 89 248 81 280 75 308 96 330 124L358 152C386 176 415 180 444 159L487 119C514 92 537 78 561 81 582 82 601 100 620 123L658 157C689 182 719 189 747 213L791 256C810 278 802 296 782 308L507 378C488 383 474 382 453 378L104 305C70 298 52 276 73 255Z';
+const foret = [104,139,112];
+const versantMixte = [157,160,114];
+const plaine = [160,188,155];
 
-function maisons(inventaire){
- return inventaire.map(([x,y,taille,couleur])=>
-  `<use href="#vallee-maison" transform="translate(${x} ${y}) scale(${taille})" color="${couleur}"/>`).join('');
+function terrainSansChenaux(u,t){
+ const versant = Math.sign(u);
+ const distance = Math.abs(u);
+ const crete = .70+.065*Math.sin(7*t+2*versant);
+ const coteau = Math.exp(-((distance-crete)**2)/.11)*(1-Math.exp(-(distance**2)/.13));
+ const collines = 1+.20*Math.cos(7.5*t+1.4*versant)+.12*Math.sin(16*t-2*versant);
+ return .08+.21*(1-t)+.74*coteau*collines;
 }
 
-function arbres(inventaire){
- return inventaire.map(([x,y,taille])=>
-  `<use href="#vallee-arbre" transform="translate(${x} ${y}) scale(${taille})"/>`).join('');
+// Chaque affluent secondaire rejoint un affluent principal, puis la rivière.
+function chenal(uAmont,tAmont,tAval,creusement,destination){
+ const uAval = destination ? positionChenal(destination,tAval) : 0;
+ const hauteurAval = destination ? hauteurChenal(destination,tAval) : 0;
+ return {uAmont,uAval,tAmont,tAval,creusement,hauteurAval};
 }
 
-const arbresOuest = [[217,116,.82],[240,107,1],[258,104,.78],[269,113,1],[224,130,1],[252,126,.8],[284,126,.83],[205,143,1.08],[236,147,.9],[295,142,1],[188,167,1],[214,169,.82],[229,172,.9],[170,183,.95],[188,190,.83],[156,206,1],[173,217,.9],[144,225,.8],[149,255,.93],[180,252,.78],[182,270,1],[205,268,.85],[222,283,.9],[239,268,.68]];
-const arbresEst = [[531,111,.85],[551,103,.95],[568,105,.88],[583,118,.8],[538,128,.83],[564,132,.87],[599,135,.86],[602,151,.98],[625,158,.83],[639,166,.85],[653,180,.87],[679,187,1],[692,195,.72],[710,203,.86],[738,225,.88],[758,246,1.04],[738,263,.8],[766,269,.91],[724,280,1],[747,289,.84],[714,295,.8]];
-const villageOuest = [[257,239,.72,'#a65843'],[275,239,.88,'#8e5a46'],[296,245,.77,'#b36548'],[310,250,.70,'#a05543'],[251,252,.8,'#a9654e'],[273,255,1.03,'#934d3e'],[292,258,.85,'#bc7354'],[311,264,.76,'#8e5747']];
-const villageEst = [[621,252,.73,'#9e5a42'],[644,245,.77,'#aa6047'],[662,253,.85,'#8c4d3c'],[681,257,.68,'#b17251'],[618,269,.76,'#ad6d52'],[641,267,1.05,'#97563e'],[659,275,.80,'#a65a43'],[680,273,.73,'#965641']];
+function positionChenal(c,t){
+ const k = (t-c.tAmont)/(c.tAval-c.tAmont);
+ const courbe = k+.11*Math.sin(Math.PI*k);
+ return c.uAmont+(c.uAval-c.uAmont)*courbe;
+}
+
+function hauteurChenal(c,t){
+ return c.hauteurAval + c.creusement*((c.tAval-t)/(c.tAval-c.tAmont))**1.25;
+}
+
+const teteOuest = chenal(-.69,.085,.27,.39);
+const teteEst = chenal(.72,.095,.27,.43);
+const milieuOuest = chenal(-.83,.37,.59,.40);
+const avalEst = chenal(.78,.49,.73,.35);
+const affluents = [teteOuest,teteEst,milieuOuest,avalEst];
+const reseau = affluents;
+const communautes = [
+ {u:-.37,t:.475,orientation:-1},
+ {u:.46,t:.875,orientation:1}
+];
+const semis = [
+ {u:-.88,t:.23,l:.19,h:.13},
+ {u:.68,t:.35,l:.21,h:.13}
+];
+const champs = [
+ {u:-.56,t:.12,l:.18,h:.10},{u:-.53,t:.60,l:.15,h:.12},
+ {u:-.59,t:.77,l:.18,h:.13},{u:.34,t:.13,l:.20,h:.12},
+ {u:.33,t:.62,l:.16,h:.10},{u:.69,t:.76,l:.13,h:.10}
+];
+const replatsAlluviaux = [
+ {u:-.19,t:.76,l:.10,h:.15},{u:.09,t:.89,l:.12,h:.08}
+];
+
+function terrainNaturel(u,t){
+ const fond = .08+.21*(1-t);
+ const terrain = terrainSansChenaux(u,t);
+ let altitude = terrain;
+ for(const c of reseau){
+  if(t<c.tAmont || t>c.tAval) continue;
+  const distance = u-positionChenal(c,t);
+  const ouverture = Math.min(1,(t-c.tAmont)/.035);
+  const vallee = fond+hauteurChenal(c,t)+24*distance**2;
+  altitude = Math.min(altitude,terrain+(Math.min(terrain,vallee)-terrain)*ouverture);
+ }
+ return altitude;
+}
+
+const terrasses = {interieur:.29,exterieur:.57,amont:.39,aval:.56,nombre:4};
+
+function relief(u,t){
+ const naturel = terrainNaturel(u,t);
+ for(const site of communautes){
+  const distance = Math.max(Math.abs(u-site.u)/.12,Math.abs(t-site.t)/.10);
+  if(distance<1){
+   const raccord = Math.min(1,(1-distance)*3);
+   return naturel+(terrainNaturel(site.u,site.t)-naturel)*raccord;
+  }
+ }
+ const {interieur,exterieur,amont,aval,nombre} = terrasses;
+ if(u<=interieur || u>=exterieur || t<=amont || t>=aval) return naturel;
+ const pas = (exterieur-interieur)/nombre;
+ const bord = interieur+Math.floor((u-interieur)/pas)*pas;
+ const niveau = (u-bord)/pas;
+ // Replat puis talus, avec un raccord progressif au versant hors des parcelles.
+ const replat = bord+pas*(.31+.69*Math.max(0,(niveau-.72)/.28));
+ const raccord = Math.min(1,(t-amont)/.028,(aval-t)/.028,(u-interieur)/.03,(exterieur-u)/.03);
+ return naturel+(terrainNaturel(replat,t)-naturel)*raccord;
+}
+
+function projeter(u,t,altitude=relief(u,t)){
+ return [345+225*(u+.12*Math.sin(6.4*t+.3))-138*(t-.5),168+42*u+176*t-99*altitude];
+}
+
+function chemin(points){
+ return points.map(([x,y],i)=>(i ? 'L' : 'M')+x.toFixed(1)+' '+y.toFixed(1)).join(' ');
+}
+
+function profil(f,n=40){
+ return Array.from({length:n+1},(_,i)=>f(i/n));
+}
+
+function teinte(u,t){
+ const distance = Math.abs(u);
+ const base = distance>.61 ? foret : distance>.21 ? versantMixte : plaine;
+ const penteX = (relief(u+.02,t)-relief(u-.02,t))/.04;
+ const penteY = (relief(u,t+.02)-relief(u,t-.02))/.04;
+ const ombre = 22*Math.tanh(.75*penteX+.25*penteY);
+ const variation = 4*Math.sin(29*u+9*t)*Math.cos(31*t);
+ return 'rgb('+base.map(c=>Math.round(c+ombre+variation)).join(' ')+')';
+}
+
+function maillage(){
+ const limites = [-1,-.61,-.21,0,.21,.61,1];
+ const resultat = [];
+ for(let j=0;j<42;j++){
+  const t = j/42, suivant = (j+1)/42;
+  limites.slice(0,-1).forEach((gauche,k)=>{
+   const droite = limites[k+1];
+   for(let i=0;i<7;i++){
+    const u = gauche+(droite-gauche)*i/7;
+    const v = gauche+(droite-gauche)*(i+1)/7;
+    const tracé = chemin([projeter(u,t),projeter(v,t),projeter(v,suivant),projeter(u,suivant)]);
+    const couleur = teinte((u+v)/2,(t+suivant)/2);
+    resultat.push(`<path d="${tracé}Z" fill="${couleur}" stroke="${couleur}" stroke-width=".55"/>`);
+   }
+  });
+ }
+ return resultat.join('');
+}
+
+function tranche(f){
+ return chemin(profil((i)=>f(i)).concat(profil((i)=>f(1-i,-.22))))+'Z';
+}
+
+function rubanEau(trace,largeur){
+ const bord = (k,sens)=>{
+  const [u,t] = trace(k);
+  const surface = relief(u,t)+.003;
+  return projeter(u+sens*largeur(k),t,surface);
+ };
+ const forme = chemin(profil(k=>bord(k,1),54).concat(profil(k=>bord(1-k,-1),54)));
+ return `<path d="${forme}Z" fill="#568faf" stroke="#406f8c" stroke-width=".45" stroke-linejoin="round"/>`;
+}
+
+function dessinerReseau(){
+ const voie = c=>k=>{
+  const t = c.tAmont+(c.tAval-c.tAmont)*k;
+  return [positionChenal(c,t),t];
+ };
+ const principale = k=>[0,.27+.73*k];
+ return [
+  ...affluents.map(c=>rubanEau(voie(c),k=>.002+.009*k)),
+  rubanEau(principale,k=>.011+.024*k**1.35),
+  `<path d="${chemin(profil(k=>{const t=.59+.41*k;return projeter(-.005,t,relief(0,t)+.005);}))}" fill="none" stroke="#97c1d5" stroke-width="1" opacity=".8"/>`
+ ].join('');
+}
+
+function hameau({u,t,orientation}){
+ const maisons = [[-.075,-.055],[-.030,-.068],[.016,-.048],[.045,-.020],[-.059,.010],[-.013,.017],[.041,.039]];
+ const voie = chemin(profil(k=>projeter(u+orientation*(.07-.14*k),t-.058+.11*k),14));
+ const batiments = maisons.map(([du,dt],i)=>{
+  const [x,y] = projeter(u+du*orientation,t+dt);
+  return {y,svg:`<use href="#bassin-maison" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${i===2 ? 1.1 : .83})"/>`};
+ });
+ const replat = formeParcelle(u-.096,t-.081,.181,.15);
+ return `<path d="${replat}" fill="#c9bd9f" stroke="#a59b83" stroke-width=".75"/>
+  <path d="${voie}" fill="none" stroke="#f1e8d5" stroke-width="3" stroke-linecap="round"/>`+
+  batiments.sort((a,b)=>a.y-b.y).map(({svg})=>svg).join('');
+}
+
+function vegetation(){
+ const arbres = [];
+ for(let i=0;i<12;i++){
+  for(const cote of [-1,1]){
+   for(let j=0;j<4;j++){
+    const u = cote*(.66+.076*j+.026*Math.sin(6*i+j));
+    const t = .08+i*.073+.017*Math.cos(4*i+6*j);
+    if((i*11+j*19)%7===2 || semis.some(p=>u>=p.u-.025 && u<=p.u+p.l+.04 && t>=p.t-.015 && t<=p.t+p.h+.02)) continue;
+    const [x,y] = projeter(u,t);
+    const taille = .61+.12*Math.cos(i*6+j*3)+.08*j;
+    arbres.push({y,svg:`<use href="#bassin-arbre" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${taille.toFixed(2)})"/>`});
+   }
+  }
+ }
+ return arbres.sort((a,b)=>a.y-b.y).map(({svg})=>svg).join('');
+}
+
+function formeParcelle(u,t,largeur,longueur){
+ const sommet = (a,b)=>projeter(u+a*largeur+.12*b*largeur,t+b*longueur);
+ return chemin([
+  ...profil(i=>sommet(i,0),12),
+  ...profil(i=>sommet(1,i),8),
+  ...profil(i=>sommet(1-i,1),12),
+  ...profil(i=>sommet(0,1-i),8)
+ ])+'Z';
+}
+
+function parcelles(){
+ return [...champs,...replatsAlluviaux,...semis].map(({u,t,l,h},i)=>{
+  const estSemis = i>=champs.length+replatsAlluviaux.length;
+  const couleur = estSemis ? '#c8ae86' : i<champs.length ? '#c7a76a' : '#d7c388';
+  const rangees = profil(k=>chemin(profil(j=>projeter(u+(j*.88+.06)*l+.12*k*l,t+(.10+k*.80)*h),10)),6);
+  const pousses = estSemis ? [0.20,.40,.60,.80].flatMap(a=>[0.2,.4,.6,.8].map(b=>{
+   const [x,y]=projeter(u+(a+.12*b)*l,t+b*h);
+   return `<path d="M${x-2} ${y-2}l2 2 2-3" stroke="#3e6848" fill="none" stroke-width="1" stroke-linecap="round"/>`;
+  })).join('') : '';
+  return `<path d="${formeParcelle(u,t,l,h)}" fill="${couleur}" stroke="#8b754f" stroke-width=".8"/>
+   <path d="${rangees.join(' ')}" fill="none" stroke="#896d45" stroke-opacity=".70" stroke-width=".65"/>
+   ${pousses}`;
+ }).join('');
+}
+
+function dessinerTerrasses(){
+ const {interieur,exterieur,amont,aval,nombre} = terrasses;
+ const pas = (exterieur-interieur)/nombre;
+ return Array.from({length:nombre},(_,i)=>{
+  const u = interieur+i*pas+.007;
+  const t = amont+.016+i*.006;
+  const h = aval-t-.009;
+  const trace = formeParcelle(u,t,pas*.59,h);
+  const talus = chemin(profil(k=>projeter(u+pas*.56,t+k*h),14));
+  return `<path d="${trace}" fill="#e0bd77" stroke="#9f7a43" stroke-width=".75"/>
+   <path d="${talus}" stroke="#755d39" stroke-width="2.1" fill="none"/>`;
+ }).join('');
+}
+
+function nommer([x,y],lx,ly,nom,gauche){
+ const bord = gauche ? lx+nom.length*7.2+5 : lx-7;
+ const coude = bord+(gauche ? 10 : -10);
+ return `<path d="M${x} ${y} L${coude} ${ly-5} H${bord}" stroke="#536572" stroke-width="1.2" fill="none"/>
+ <text x="${lx}" y="${ly}" class="bassin-legende-forte">${nom}</text>`;
+}
 
 export function blocBassin(){
+ const [riveA,riveB] = communautes.map(({u,t})=>projeter(u,t));
+ const exutoire = projeter(0,1);
+ const limite = chemin(profil(i=>{
+  const t = .27+.73*i;
+  return projeter(0,t,relief(0,t)+.006);
+ },64));
+ const devant = (i,z)=>projeter(-1+2*i,1,z);
+ const droite = (i,z)=>projeter(1,i,z);
  return `<figure class="diagram paysage-schema bassin-relief">
-  <svg viewBox="0 0 860 430" role="img" aria-labelledby="bassin-titre bassin-description">
-   <title id="bassin-titre">Un bassin versant habité, de la tête de vallée à l’exutoire</title>
-   <desc id="bassin-description">Les deux ruisseaux de tête de bassin forment la rivière. Elle reçoit des affluents puis quitte le bloc à l’exutoire. Sur les pentes, on voit des boisements, des semis et des terrasses. Les maisons des communautés A et B sont regroupées sur deux replats distincts des parcelles. La limite communale traverse la vallée.</desc>
+  <svg viewBox="0 0 690 415" role="img" aria-labelledby="bassin-titre bassin-description">
+   <title id="bassin-titre">Le paysage fonctionnel d’un bassin versant en trois dimensions</title>
+   <desc id="bassin-description">Les unités de relief se retrouvent sur les deux rives. Des champs suivent la pente, des terrasses aménagées forment quelques replats et des cultures occupent une partie du fond alluvial. Les ruisseaux des vallons convergent vers des affluents puis vers la rivière principale, qui s’élargit jusqu’à l’exutoire. Les communautés sont représentées par des groupes de maisons. Dans cet exemple, la rivière principale sépare les deux communes. Le pointillé au milieu du cours d’eau matérialise cette limite. Des parcelles de semis occupent aussi la partie haute des versants.</desc>
    <defs>
-    <clipPath id="vallee-emprise"><path d="${surface}"/></clipPath>
-    <linearGradient id="vallee-herbe" x1="0" x2="1" y1="0" y2="1">
-     <stop stop-color="#718a63"/><stop offset=".42" stop-color="#b9c28c"/><stop offset="1" stop-color="#809264"/>
+    <linearGradient id="bassin-sol" x2="0" y2="1">
+     <stop stop-color="#bdac93"/><stop offset="1" stop-color="#8f806e"/>
     </linearGradient>
-    <linearGradient id="vallee-bois" x1="0" x2=".82" y1="0" y2="1">
-     <stop stop-color="#9cab79"/><stop offset="1" stop-color="#486749"/>
-    </linearGradient>
-    <linearGradient id="vallee-coupe" x1="0" x2="0" y1="0" y2="1">
-     <stop stop-color="#bca88b"/><stop offset="1" stop-color="#93806a"/>
-    </linearGradient>
-    <pattern id="vallee-semis" width="10" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(22)">
-     <rect width="10" height="9" fill="#cbb77e"/><path d="M3 7V3m0 2-2-2m2 3 2-2" stroke="#627a49" stroke-width=".9" fill="none"/>
-    </pattern>
-    <pattern id="vallee-cultures" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
-     <rect width="9" height="9" fill="#d1b87e"/><path d="M0 2H9M0 6H9" stroke="#927342" opacity=".65" stroke-width=".9"/>
-    </pattern>
-    <g id="vallee-arbre">
-     <ellipse cx="2.3" cy="0" rx="5.5" ry="1.7" fill="#36483b" opacity=".3"/>
-     <path d="M0 0v-6" stroke="#725d42" stroke-width="1.1"/>
-     <path d="M-5-5c-3-2-1-6 2-7 1-4 6-4 9-1 4 1 5 7 1 9C3-2-3-2-5-5Z" fill="#466c50"/>
-     <path d="M-5-8c0-3 4-5 6-5 3 0 5 2 4 4-2 2-6 3-10 1Z" fill="#86a16f"/>
+    <g id="bassin-maison" stroke-linejoin="round">
+     <path d="M-8 0 2 4 10-1 0-4Z" fill="#4b483a" opacity=".32"/>
+     <path d="M-7-2V-8L1-5V2Z" fill="#efe2c6" stroke="#745642" stroke-width=".7"/>
+     <path d="M1-5 7-9V-2L1 2Z" fill="#c3a188" stroke="#745642" stroke-width=".7"/>
+     <path d="M-8-8-2-14 7-10 1-5Z" fill="#945743" stroke="#624533" stroke-width=".8"/>
+     <path d="M-3-1v-4l2 .8v4Z" fill="#735745"/>
     </g>
-    <g id="vallee-maison" stroke="#795f4d" stroke-width=".65" stroke-linejoin="round">
-     <path d="m-8-1 9 4 10-4-9-4Z" fill="#534533" opacity=".3" stroke="none"/>
-     <path d="M-8-2v-9l9 4v9Z" fill="#f1e5cb"/>
-     <path d="m1-7 8-5v9L1 2Z" fill="#c6aa89"/>
-     <path d="m-9-11 6-6 13 4-8 7Z" fill="currentColor"/>
-     <path d="M-5-1v-5l2 1v5Z" fill="#715240" stroke="none"/>
+    <g id="bassin-arbre">
+     <ellipse cx="2" cy="0" rx="5.6" ry="2.1" fill="#263d32" opacity=".26"/>
+     <path d="M0 0V-7" stroke="#5e513e" stroke-width="1"/>
+     <path d="M-5-5Q-5-9-2-9Q-3-13 1-14Q4-14 5-10Q8-9 6-5Q4-2 0-3Q-4-2-5-5Z" fill="#557a57"/>
+     <path d="M-4-7Q-3-9-1-9Q-2-12 1-13Q2-13 3-10Q2-7-1-6Z" fill="#92ac80"/>
     </g>
+    <style>
+     .bassin-legende-forte{font-size:15px;font-weight:650;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+    </style>
    </defs>
-   <ellipse cx="442" cy="365" rx="337" ry="29" fill="#233c38" opacity=".05"/>
-   <path d="M68 271c0 20 15 28 40 34l348 75c18 4 34 3 53-2l273-70c12-6 19-17 20-27v25c-2 12-10 21-21 26l-272 71c-23 6-33 6-57 1L107 329c-27-6-40-18-40-31Z" fill="url(#vallee-coupe)" stroke="#8a7660" stroke-width="1"/>
-   <path d="M71 292c4 13 16 20 38 25l347 76c20 4 34 3 52-2l274-71c9-4 14-9 17-18" fill="none" stroke="#d8c7ae" stroke-width="1.2"/>
-   <path d="${surface}" fill="url(#vallee-herbe)" stroke="#60755e" stroke-width="1.4"/>
-   <g clip-path="url(#vallee-emprise)">
-    <path d="M59 260 135 180 184 119 248 81 280 83 330 124c-23-4-41 3-53 17-16 20-28 27-50 36-34 14-50 38-57 65-6 22-32 45-60 53Z" fill="url(#vallee-bois)"/>
-    <path d="M415 171c37-3 52-30 72-52l74-38 34 19 59 51c-28-8-44-12-66 0-21 12-32 15-54 14-39-1-54 18-76 31Z" fill="#82956a"/>
-    <path d="M650 158c32 18 68 29 105 63l55 54-26 43-107 25c19-24 23-42 27-64 3-17 11-35 3-55-10-23-32-37-57-66Z" fill="url(#vallee-bois)"/>
-    <path d="M187 290c33-35 78-53 110-65 39-14 50-43 74-44-6 15-13 32-8 47 10 28 42 42 51 59 16 30-13 48-5 85Z" fill="#a6b67d" opacity=".85"/>
-    <path d="M369 174c24 15 50 39 81 36 28-2 44-29 81-24 35 5 63 34 48 66-12 25-48 36-49 61-1 12 20 22 19 48l-43 23-60-4c-5-8-4-30 3-46 13-29 6-41-21-54-45-22-65-49-63-77Z" fill="#c3cda0"/>
-    <path d="M457 263c23 4 52 9 65 27 13 17 3 40-15 54-12 10-14 22-8 40l-44-2c-3-20 13-29 17-52 3-15-6-27-31-37-16-7-20-20-18-32Z" fill="#d2d6a9" opacity=".75"/>
-    <path d="M144 207c44-16 43-51 71-67 14-8 42-12 53-27m-97 125c33-25 43-51 75-63 18-7 39-16 49-31m274-28c-18 14-33 20-49 23-42 9-58 38-77 44m190-27c-13 5-24 13-47 14-22 1-40 5-60 19m201 38c-20-19-48-28-68-32-19-3-32-3-51 4" fill="none" stroke="#edf0d0" stroke-opacity=".32" stroke-width="1.4"/>
-    <path d="m206 175 25-18 34 5-14 21-31 8Z M709 294l49-13-13 19-30 8Z M571 151l26-14 30 12-22 22-27-9Z" fill="url(#vallee-semis)" stroke="#85744b" stroke-width=".85"/>
-    <path d="m161 285 28-26 26 6-11 23-24 10Z M310 192l27-17 21 10-18 20-27 8Z M371 302l20-14 26 8-4 19-27 4Z M522 337l20-13 23 12-5 20-25 6Z M536 300l26-15 36 1-16 19-29 9Z" fill="url(#vallee-cultures)" stroke="#91794f" stroke-width=".85"/>
-    <g fill="#ddc38c" stroke="#977b50" stroke-width=".85">
-     <path d="M636 198q14-10 39-13l5 5q-26 5-41 14Z"/><path d="M640 207q18-12 46-14l5 5q-25 4-46 15Z"/>
-     <path d="M645 216q23-14 52-15l6 5q-26 1-54 16Z"/><path d="M649 225q25-16 57-17l6 6q-28 3-59 17Z"/>
-    </g>
-    <path d="M239 235q22-17 56-1l23 14 2 19-25 12-60-17Z M604 252q39-20 78-2l17 18-14 19-72-3-16-14Z" fill="#cfc5a4" stroke="#a99e80" stroke-width=".7"/>
-    <path d="M242 247q22-10 41 0l29 14m292 4q35-18 80 4" fill="none" stroke="#f4e7c5" stroke-width="2"/>
-    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-     <path d="M274 130c5 21 24 34 54 46 21 8 27 27 52 41 19 11 41 12 59 19" stroke="#548e9f" stroke-width="4.3"/>
-     <path d="M572 120c-12 23-13 44-43 56-44 18-51 41-90 60" stroke="#548e9f" stroke-width="4.7"/>
-     <path d="M178 219c25-5 35-26 66-22s39 18 68 25 24 37 52 48 58 3 86 14" stroke="#689da9" stroke-width="3.5"/>
-     <path d="M720 233c-38-1-65 2-93-12-31-15-68-2-83 21s-15 37-55 51" stroke="#689da9" stroke-width="3.5"/>
-     <path d="M439 236c-22 13-14 33 11 48 13 8 29 8 39 9 35 4 38 28 19 43-12 10-27 19-23 36l3 11" stroke="#397a95" stroke-width="11"/>
-     <path d="M439 236c-22 13-14 33 11 48 13 8 29 8 39 9 35 4 38 28 19 43-12 10-27 19-23 36l3 11" stroke="#76b8ca" stroke-width="7"/>
-    </g>
-    <path d="M116 229c57-12 127-24 169-14 45 11 86 34 134 40 52 7 108-1 168-4 66-3 121 1 179 18" fill="none" stroke="#fffbee" stroke-width="3.8" stroke-dasharray="5 6"/>
-    <path d="M116 229c57-12 127-24 169-14 45 11 86 34 134 40 52 7 108-1 168-4 66-3 121 1 179 18" fill="none" stroke="#59645e" stroke-width="1.25" stroke-dasharray="5 6"/>
-    ${arbres(arbresOuest)}
-    ${arbres(arbresEst)}
-    ${maisons(villageOuest)}
-    ${maisons(villageEst)}
-   </g>
-   <g fill="none" stroke="#5d6a69" stroke-width="1">
-    <path d="M267 252 151 268H118"/><path d="M649 269 735 284h39"/><path d="M439 236 421 123V103"/><path d="M487 379 538 390h18"/>
-   </g>
-   <g font-size="15" font-weight="650" style="paint-order:stroke;stroke:white;stroke-width:3px;stroke-linejoin:round">
-    <text x="29" y="272">Communauté A</text><text x="828" y="289" text-anchor="end">Communauté B</text>
-    <text x="421" y="95" text-anchor="middle">Confluence</text><text x="562" y="395">Exutoire</text>
-   </g>
+   <path d="${tranche(droite)}" fill="#91816b" stroke="#796d5c" stroke-width="1"/>
+   <path d="${tranche(devant)}" fill="url(#bassin-sol)" stroke="#796d5c" stroke-width="1"/>
+   <path d="${chemin(profil(i=>devant(i,-.15)))} ${chemin(profil(i=>droite(i,-.15)))}" fill="none" stroke="#d4c4af" stroke-width="1" opacity=".65"/>
+   ${maillage()}
+   ${parcelles()}
+   ${dessinerTerrasses()}
+   ${dessinerReseau()}
+   ${vegetation()}
+   <path d="${limite}" stroke="#17394b" stroke-width="2.7" stroke-dasharray="3 4" fill="none" stroke-linecap="round"/>
+   <path d="${limite}" stroke="#fffbee" stroke-width="1.25" stroke-dasharray="3 4" fill="none" stroke-linecap="round"/>
+   ${communautes.map(hameau).join('')}
+   ${nommer(riveA,27,155,'Communauté A',true)}
+   ${nommer(riveB,534,312,'Communauté B',false)}
+   ${nommer(exutoire,186,364,'Exutoire',true)}
+   ${nommer(projeter(0,.27),542,87,'Confluence',false)}
   </svg>
   <div class="legende-vallee" aria-label="Légende">
-   <span style="--repere:#547658">Boisements</span><span style="--repere:#c5a66b">Cultures et semis</span>
-   <span style="--repere:#c3cda0">Fond de vallée</span><span style="--repere:#43869e">Cours d’eau</span>
-   <span class="limite-vallee">Limite communale</span>
+   <span style="--repere:#688b70">Boisements</span><span style="--repere:#c9af78">Cultures et semis</span>
+   <span style="--repere:#a0bc9b">Fond alluvial</span><span class="limite-riviere-vallee">Limite communale sur la rivière</span>
   </div>
-  <figcaption>Schéma de principe. Usages des sols documentés à <a target="_blank" rel="noopener noreferrer" href="https://www.alimenterre.org/system/files/inline-files/Agrisud_Guide_Agroecologie_2020.pdf#page=49">Limbé</a> et dans le <a target="_blank" rel="noopener noreferrer" href="https://www.haitilibre.com/docs/UNDP-HT-EdudeMycroHydroElectricite_Ravine-du-Sud_Saut-Mathurine-Part_2-20150201.pdf#page=50">bassin de la Ravine du Sud</a>.</figcaption>
+  <figcaption>Schéma de principe. Usages documentés à <a href="https://www.alimenterre.org/system/files/inline-files/Agrisud_Guide_Agroecologie_2020.pdf#page=49" target="_blank" rel="noopener noreferrer">Limbé</a> et dans le <a href="https://www.haitilibre.com/docs/UNDP-HT-EdudeMycroHydroElectricite_Ravine-du-Sud_Saut-Mathurine-Part_2-20150201.pdf#page=50" target="_blank" rel="noopener noreferrer">bassin de la Ravine du Sud</a>.</figcaption>
  </figure>`;
 }
+

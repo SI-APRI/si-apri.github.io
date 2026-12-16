@@ -1,7 +1,7 @@
 import {afficherJeu} from './jeu-reboisement.js?v=reglages-reboisement';
 import afficherReference from './document.js?v=janvier-2026';
 import afficherMesure from './mesure-feuillet.js?v=mise-en-page';
-import afficherPaysages from './paysage-feuillet.js?v=vallee-dessinee';
+import afficherPaysages from './paysage-feuillet.js?v=relief-deux-rives';
 import afficherBoucles from './boucles-feuillet.js?v=resilience-bassins';
 
 export default async function render(el, apri){
@@ -85,7 +85,9 @@ export default async function render(el, apri){
   #cadre .lecture-diapo .bassin-relief svg{max-height:min(405px,calc(var(--lecture-hauteur) - 182px))}
   #cadre .legende-vallee{display:flex;justify-content:center;flex-wrap:wrap;gap:5px 14px;font-size:12px;line-height:1.4}
   #cadre .legende-vallee span::before{content:"";display:inline-block;width:12px;height:7px;margin-right:5px;background:var(--repere)}
-  #cadre .legende-vallee .limite-vallee::before{height:4px;border-top:1px dashed currentColor}
+  #cadre .legende-vallee .limite-riviere-vallee::before{
+   width:18px;height:7px;background:repeating-linear-gradient(90deg,#fff 0 2px,transparent 2px 5px) center/100% 1px no-repeat,#568faf
+  }
   #cadre .lecture-diapo .diagram figcaption{text-align:center}
   #cadre .lecture-diapo #mesure-indicateurs-echelles{padding:clamp(14px,2vw,26px) 0 10px!important}
   @media(max-width:700px){
