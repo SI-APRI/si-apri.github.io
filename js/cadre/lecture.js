@@ -1,7 +1,7 @@
 import {afficherJeu} from './jeu-reboisement.js?v=reglages-reboisement';
 import afficherReference from './document.js?v=janvier-2026';
 import afficherMesure from './mesure-feuillet.js?v=mise-en-page';
-import afficherPaysages from './paysage-feuillet.js?v=paysage-fonctionnel';
+import afficherPaysages from './paysage-feuillet.js?v=bassin-versant';
 import afficherBoucles from './boucles-feuillet.js?v=resilience-bassins';
 
 export default async function render(el, apri){
