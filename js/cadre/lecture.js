@@ -1,6 +1,6 @@
 import {afficherJeu} from './jeu-reboisement.js?v=feuillet-compact';
 import afficherReference from './document.js?v=janvier-2026';
-import afficherMesure from './mesure-feuillet.js?v=capacites';
+import afficherMesure from './mesure-feuillet.js?v=mise-en-page';
 import afficherPaysages from './paysage-feuillet.js?v=schemas';
 import afficherBoucles from './boucles-feuillet.js?v=feuillet-compact';
 
@@ -36,8 +36,8 @@ export default async function render(el, apri){
   #cadre .lecture-diapo:not([hidden]):has(.cadre-feuillet){display:grid;min-height:100%}
   #cadre .lecture-diapo .cadre-feuillet{display:grid;padding:clamp(14px,2vw,26px) 0 10px}
   #cadre .lecture-diapo .spread{
-   display:grid;grid-template-rows:auto minmax(min-content,1fr);row-gap:12px;
-   align-items:center;column-gap:clamp(18px,3.7vw,44px);border:0;margin:0;padding:0
+   display:grid;grid-template-rows:auto minmax(min-content,1fr);row-gap:clamp(16px,3vh,32px);
+   align-items:center;column-gap:clamp(22px,4vw,56px);border:0;margin:0;padding:0
   }
   #cadre .lecture-diapo .lecture-titre,
   #cadre :is(#mesure-indicateurs-echelles,.cad-reference-diapo) h2{
@@ -46,7 +46,22 @@ export default async function render(el, apri){
    letter-spacing:-.037em
   }
   #cadre :is(#mesure-indicateurs-echelles,.cad-reference-diapo) h2{margin-bottom:12px}
-  #cadre .lecture-diapo .spread :is(.copy,figure){grid-row:2}
+  #cadre .lecture-diapo .cadre-feuillet .spread > :is(.copy,figure){grid-row:2;min-width:0}
+  #cadre .lecture-diapo .cadre-feuillet .spread.flip > .copy{grid-column:2}
+  #cadre .lecture-diapo .cadre-feuillet .spread.flip > figure{grid-column:1}
+  #cadre .lecture-diapo #mesure-dimensions .copy p{
+   font-size:clamp(16px,1.45vw,22px);line-height:1.6;max-width:39ch;margin:0
+  }
+  #cadre .lecture-diapo .dimensions-ressources{
+   width:min(100%,470px);justify-self:start
+  }
+  #cadre .lecture-diapo .dimensions-ressources ul{
+   margin:0;padding:0;list-style:none;border-top:1px solid var(--filet)
+  }
+  #cadre .lecture-diapo .dimensions-ressources li{
+   border-bottom:1px solid var(--filet);padding:clamp(5px,1.15vh,12px) 0;
+   color:var(--texte);font-size:clamp(15px,1.45vw,21px);line-height:1.35
+  }
   #cadre .lecture-diapo [data-ouverture] .copy{min-height:0;margin:0;padding:0}
   #cadre .lecture-diapo .copy p{max-width:48ch}
   #cadre .lecture-diapo #mesure-capacites{grid-template-columns:minmax(0,46fr) minmax(0,54fr)}
