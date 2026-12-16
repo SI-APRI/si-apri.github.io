@@ -1,7 +1,7 @@
 import {afficherJeu} from './jeu-reboisement.js?v=reglages-reboisement';
 import afficherReference from './document.js?v=janvier-2026';
 import afficherMesure from './mesure-feuillet.js?v=mise-en-page';
-import afficherPaysages from './paysage-feuillet.js?v=usages-bassin';
+import afficherPaysages from './paysage-feuillet.js?v=reseau-bassin';
 import afficherBoucles from './boucles-feuillet.js?v=resilience-bassins';
 
 export default async function render(el, apri){
@@ -79,7 +79,10 @@ export default async function render(el, apri){
   #cadre .lecture-diapo .diagram svg{
    min-height:0;max-height:min(290px,calc(var(--lecture-hauteur) - 150px))
   }
-  #cadre .lecture-diapo .bassin-relief svg{max-height:min(405px,calc(var(--lecture-hauteur) - 136px))}
+  #cadre .lecture-diapo .spread[data-page=paysage]{
+   grid-template-columns:minmax(0,27fr) minmax(0,73fr);column-gap:clamp(14px,2.3vw,34px)
+  }
+  #cadre .lecture-diapo .bassin-relief svg{max-height:min(470px,calc(var(--lecture-hauteur) - 120px))}
   #cadre .lecture-diapo .diagram figcaption{text-align:center}
   #cadre .lecture-diapo #mesure-indicateurs-echelles{padding:clamp(14px,2vw,26px) 0 10px!important}
   @media(max-width:700px){
