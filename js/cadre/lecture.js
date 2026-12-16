@@ -1,4 +1,4 @@
-import {afficherJeu} from './jeu-reboisement.js?v=boucle-interactive';
+import {afficherJeu} from './jeu-reboisement.js?v=equilibre';
 import afficherReference from './document.js?v=janvier-2026';
 import afficherMesure from './mesure-feuillet.js?v=capacites';
 import afficherPaysages from './paysage-feuillet.js?v=schemas';
@@ -65,11 +65,12 @@ export default async function render(el, apri){
   #cadre .cad-jeu :is(button,input):focus-visible{outline:2px solid var(--bleu);outline-offset:3px}
   #cadre .cad-jeu-schema{display:block;width:100%;max-height:100%;height:auto}
   #cadre .cad-jeu-schema text{text-anchor:middle;fill:var(--texte);font-size:16px;font-weight:500}
-  #cadre .cad-jeu-liens line{stroke:var(--bleu);stroke-width:1.5}
+  #cadre .cad-jeu-liens > g > path{stroke:var(--bleu);stroke-width:1.5}
   #cadre .cad-jeu-liens text{paint-order:stroke;stroke:#fff;stroke-width:9;fill:var(--bleu);font-weight:700}
-  #cadre .cad-jeu-facteurs circle{fill:var(--bleu-pale);stroke:var(--bleu);stroke-width:1.4;transition:r 280ms ease-out}
+  #cadre .cad-jeu-facteurs circle{fill:var(--bleu-pale);stroke:var(--bleu);stroke-width:1.4;transition:r 110ms ease-out}
   #cadre .cad-jeu-schema .cad-jeu-valeur{font-size:25px;font-weight:600;font-variant-numeric:tabular-nums}
-  #cadre .cad-jeu-annonce{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #cadre .cad-jeu [aria-disabled=true]{opacity:.72;cursor:default}
+  #cadre .cad-jeu .cad-jeu-statut{margin:7px 0 0;min-height:1.5em;font-size:13px;color:var(--texte-doux)}
   @media(max-width:650px){
    #cadre .cad-jeu{grid-template-columns:minmax(0,440px);gap:2px}
    #cadre .cad-jeu-schema{grid-row:1}
