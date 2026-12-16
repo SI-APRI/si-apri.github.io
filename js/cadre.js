@@ -21,7 +21,7 @@ export default async function render(el,apri,actif){
  try{
   if(actif==='modele'){
    if(apri.lang==='fr'){
-    const m=await import('./cadre/lecture.js?v=diapositives-final');if(!zone.isConnected)return;
+    const m=await import('./cadre/lecture.js?v=catalogue-diapositive');if(!zone.isConnected)return;
     await m.default(zone,apri);
    }else{
     await rendreLectureTraduite(zone,apri);
