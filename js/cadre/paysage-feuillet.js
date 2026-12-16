@@ -1,5 +1,5 @@
 import {rendreFeuillet} from './feuillet.js';
-import {blocBassin} from './paysage-relief.js?v=relief-deux-rives';
+import {blocBassin} from './paysage-relief.js?v=relief-et-terrasses';
 
 const contenu = `
 <section class="spread" data-ouverture data-page="paysage">

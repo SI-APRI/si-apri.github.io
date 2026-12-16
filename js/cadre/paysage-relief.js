@@ -43,8 +43,8 @@ const semis = [
  {u:.68,t:.35,l:.21,h:.13}
 ];
 const champs = [
- {u:-.56,t:.12,l:.18,h:.10},{u:-.53,t:.60,l:.15,h:.12},
- {u:-.59,t:.77,l:.18,h:.13},{u:.34,t:.13,l:.20,h:.12},
+ {u:.66,t:.56,l:.12,h:.11},{u:-.53,t:.60,l:.15,h:.12},
+ {u:-.59,t:.77,l:.18,h:.13},{u:.38,t:.287,l:.16,h:.045},
  {u:.33,t:.62,l:.16,h:.10},{u:.69,t:.76,l:.13,h:.10}
 ];
 const replatsAlluviaux = [
@@ -65,7 +65,7 @@ function terrainNaturel(u,t){
  return altitude;
 }
 
-const terrasses = {interieur:.29,exterieur:.57,amont:.39,aval:.56,nombre:4};
+const terrasses = {interieur:-.61,exterieur:-.34,amont:.287,aval:.368,nombre:3};
 
 function relief(u,t){
  const naturel = terrainNaturel(u,t);
@@ -76,15 +76,7 @@ function relief(u,t){
    return naturel+(terrainNaturel(site.u,site.t)-naturel)*raccord;
   }
  }
- const {interieur,exterieur,amont,aval,nombre} = terrasses;
- if(u<=interieur || u>=exterieur || t<=amont || t>=aval) return naturel;
- const pas = (exterieur-interieur)/nombre;
- const bord = interieur+Math.floor((u-interieur)/pas)*pas;
- const niveau = (u-bord)/pas;
- // Replat puis talus, avec un raccord progressif au versant hors des parcelles.
- const replat = bord+pas*(.31+.69*Math.max(0,(niveau-.72)/.28));
- const raccord = Math.min(1,(t-amont)/.028,(aval-t)/.028,(u-interieur)/.03,(exterieur-u)/.03);
- return naturel+(terrainNaturel(replat,t)-naturel)*raccord;
+ return naturel;
 }
 
 function projeter(u,t,altitude=relief(u,t)){
@@ -214,13 +206,20 @@ function dessinerTerrasses(){
  const {interieur,exterieur,amont,aval,nombre} = terrasses;
  const pas = (exterieur-interieur)/nombre;
  return Array.from({length:nombre},(_,i)=>{
-  const u = interieur+i*pas+.007;
-  const t = amont+.016+i*.006;
-  const h = aval-t-.009;
-  const trace = formeParcelle(u,t,pas*.59,h);
-  const talus = chemin(profil(k=>projeter(u+pas*.56,t+k*h),14));
-  return `<path d="${trace}" fill="#e0bd77" stroke="#9f7a43" stroke-width=".75"/>
-   <path d="${talus}" stroke="#755d39" stroke-width="2.1" fill="none"/>`;
+  const u = interieur+i*pas;
+  const axe = Math.round((u+pas*.38)*1000)/1000;
+  const debut = amont+.009*i;
+  const fin = aval-.008*i;
+  const altitude = t=>terrainNaturel(axe,(debut+fin)/2)-.35*(t-(debut+fin)/2);
+  const base = profil(k=>debut+(fin-debut)*k,16);
+  const rive = t=>u+.010*Math.sin(Math.PI*(t-debut)/(fin-debut));
+  const bord = base.map(t=>projeter(rive(t)+pas*.78,t,altitude(t)));
+  const arriere = base.map(t=>projeter(rive(t),t,altitude(t)));
+  const talus = base.map(t=>{const bordBas=rive(t)+pas*.78;return projeter(bordBas,t,Math.min(terrainNaturel(bordBas,t),altitude(t)-.021));});
+  const replat = chemin(bord.concat([...arriere].reverse()))+'Z';
+  const face = chemin(bord.concat([...talus].reverse()))+'Z';
+  return `<path class="bassin-talus" d="${face}" fill="#a48c64" stroke="#8b7454" stroke-width=".55"/>
+   <path class="bassin-replat" d="${replat}" fill="#e0bd77" stroke="#9f7a43" stroke-width=".65"/>`;
  }).join('');
 }
 
