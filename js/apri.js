@@ -161,7 +161,7 @@ export const apri = {
 };
 window.apri = apri;
 
-const importerSection = id => import(`./${id}.js${id==='cadre' ? '?v=cadre-catalogue-diapo' : ''}`);
+const importerSection = id => import(`./${id}.js${id==='cadre' ? '?v=cadre-jeu' : ''}`);
 
 async function dessiner(id){
  const r = rendus.get(id); if(!r) return;
@@ -202,7 +202,9 @@ export async function appliquerHash(){
  // the address stays clean: the hash is read, then removed from the bar
  history.replaceState(null, '', location.pathname + location.search);
  const versCatalogue = sec==='cadre' && ong==='indicateurs';
- const chapitreLecture = sec==='cadre' && (ong==='paysage' || ong==='boucles') ? ong : 'modele';
+ const chapitreIntegre = ong==='paysage' || ong==='boucles' ||
+  (apri.lang==='fr' && (ong==='tester' || ong==='document'));
+ const chapitreLecture = sec==='cadre' && chapitreIntegre ? ong : 'modele';
  const onglet = sec==='cadre' && (!ong || ong==='sommaire' || ong==='jeu' || versCatalogue || chapitreLecture!=='modele') ? 'modele' : ong;
  if(SECTIONS.some(s=>s.id===sec)) await choisirOnglet(sec, onglet);
  let cibleDefilement = cible;

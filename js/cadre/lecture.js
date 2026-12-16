@@ -1,3 +1,5 @@
+import {afficherJeu} from './jeu-reboisement.js';
+import afficherReference from './document.js?v=janvier-2026';
 import afficherMesure from './mesure-feuillet.js?v=catalogue-diapositive';
 import afficherPaysages from './paysage-feuillet.js?v=schemas';
 import afficherBoucles from './boucles-feuillet.js';
@@ -6,7 +8,13 @@ export default async function render(el, apri){
  const styles = document.createElement('style');
  styles.textContent = `
   #cadre .zone-onglet:has(.lecture-cadre){overflow:hidden!important;overscroll-behavior:auto}
-  #cadre .zone-onglet .lecture-cadre{display:flex;flex-direction:column;min-height:0;height:100%}
+  #cadre#cadre#cadre:has(.lecture-cadre .lecture-ecran),
+  #cadre#cadre #contenu-cadre#contenu-cadre:has(.lecture-ecran),
+  #cadre#cadre#cadre .zone-onglet:has(.lecture-ecran){background:#fff!important}
+  #cadre .zone-onglet:has(.lecture-ecran){padding-top:0!important}
+  #cadre .zone-onglet .lecture-cadre{display:flex;flex-direction:column;min-height:0;height:100%;background:#fff}
+  #cadre .lecture-cadre .cadre-feuillet{--wash:#fff}
+  #cadre .lecture-cadre :is(.indicator-browser,.ib-workspace,.ib-sidebar,.ib-detail,.cad-doc,.cad-pdf,.cad-pdf-pages){background:#fff!important}
   #cadre .lecture-ecran{overflow-y:auto;min-height:0;flex:1 1 auto;scrollbar-width:thin;background:white}
   #cadre .lecture-diapo{min-width:0}
   #cadre .lecture-diapo section{min-height:0}
@@ -18,18 +26,36 @@ export default async function render(el, apri){
   #cadre .lecture-diapo .capacites-schema li{padding-block:7px}
   #cadre .lecture-diapo .capacites-schema li:not(:last-child)::after{top:30px;bottom:-30px}
   #cadre .lecture-diapo:has([data-ouverture]) .spread{grid-template-columns:minmax(0,40fr) minmax(0,60fr)}
-  #cadre .lecture-commandes{
-   display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0 0;
-   border-top:1px solid var(--filet);flex-shrink:0
-  }
+  #cadre .lecture-commandes{display:flex;align-items:center;justify-content:center;gap:14px;padding:4px 0;flex-shrink:0}
   #cadre .lecture-commandes button{
-   min-height:40px;padding:6px 12px;border:1px solid var(--filet);border-radius:6px;
-   color:var(--texte);background:white;font:inherit;font-size:14px;cursor:pointer
+   width:38px;height:36px;padding:0;border:0;border-radius:6px;
+   color:var(--bleu);background:#fff;font:26px/1 system-ui,sans-serif;cursor:pointer
   }
-  #cadre .lecture-commandes button:disabled{opacity:.5;cursor:default}
+  #cadre .lecture-commandes button:hover{background:#f3f8fc}
+  #cadre .lecture-commandes button:disabled{opacity:.33;cursor:default}
   #cadre .lecture-commandes button:focus-visible,#cadre .lecture-ecran:focus-visible{outline:2px solid var(--bleu);outline-offset:-2px}
-  #cadre .lecture-position{color:var(--texte-doux);margin:0;font-size:13px;text-align:center}
-  #cadre .lecture-position strong{display:block;color:var(--texte);font-weight:650}
+  #cadre .lecture-progress{width:min(120px,32vw);height:3px;appearance:none;border:0;border-radius:6px;background:#e6f0f8;overflow:hidden}
+  #cadre .lecture-progress::-webkit-progress-bar{background:#e6f0f8}
+  #cadre .lecture-progress::-webkit-progress-value{background:var(--bleu);border-radius:6px;transition:width 220ms ease}
+  #cadre .lecture-progress::-moz-progress-bar{background:var(--bleu);border-radius:6px}
+  #cadre .cad-jeu,#cadre .cad-reference-diapo{padding:clamp(12px,2vw,26px);background:#fff}
+  #cadre .cad-jeu{max-width:980px;margin:auto}
+  #cadre .cad-jeu-actions,#cadre .cad-jeu-bas{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  #cadre .cad-jeu button{border:1px solid var(--bleu);background:#fff;color:var(--texte);border-radius:6px;padding:7px 14px;font:inherit;cursor:pointer}
+  #cadre .cad-jeu button:hover{background:#f3f8fc}
+  #cadre .cad-jeu button[aria-pressed=true]{background:var(--bleu);color:white}
+  #cadre .cad-jeu button:focus-visible,#cadre .cad-jeu input:focus-visible{outline:2px solid var(--bleu);outline-offset:3px}
+  #cadre .cad-jeu-resultats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:12px;margin:18px 0}
+  #cadre .cad-jeu-resultats>div{padding:10px 0;border-top:1px solid var(--filet)}
+  #cadre .cad-jeu-resultats span{display:block;color:var(--texte-doux);font-size:14px}
+  #cadre .cad-jeu-resultats strong{display:block;margin:3px 0 6px;font-size:20px;color:var(--texte)}
+  #cadre .cad-jeu-resultats progress{width:100%;height:5px;accent-color:var(--bleu)}
+  #cadre .cad-jeu-leviers{display:flex;gap:8px 18px;flex-wrap:wrap;margin:0 0 14px;border:0;padding:0}
+  #cadre .cad-jeu-leviers legend{color:var(--texte-doux);margin-bottom:8px;font-size:14px}
+  #cadre .cad-jeu-leviers label{display:flex;align-items:center;gap:6px;font-size:14px}
+  #cadre .cad-jeu-leviers input{accent-color:var(--bleu)}
+  #cadre .cad-jeu-bilan{flex:1;min-height:1.4em;margin:0}
+  #cadre .cad-jeu-bas .cad-jeu-reset{border:0;min-width:40px;padding:4px;font-size:21px}
   #cadre .lecture-diapo.est-animee{animation:cadre-entree-diapo 260ms ease-out}
   @keyframes cadre-entree-diapo{from{opacity:.25;transform:translateY(var(--sens,12px))}to{opacity:1;transform:translateY(0)}}
   @media(max-width:1100px){#cadre .lecture-ecran{max-height:70dvh}}
@@ -38,9 +64,9 @@ export default async function render(el, apri){
  const lecture = apri.h(`<div class="lecture-cadre" role="region" aria-label="Présentation du cadre de résilience">
   <div class="lecture-ecran" tabindex="0" aria-label="Diapositive en cours"></div>
   <nav class="lecture-commandes" aria-label="Navigation de la présentation">
-   <button type="button" data-direction="-1">Précédent</button>
-   <p class="lecture-position" aria-live="polite"><strong></strong><span></span></p>
-   <button type="button" data-direction="1">Suivant</button>
+   <button type="button" data-direction="-1" aria-label="Diapositive précédente" title="Précédente">‹</button>
+   <progress class="lecture-progress" aria-label="Progression de la présentation"></progress>
+   <button type="button" data-direction="1" aria-label="Diapositive suivante" title="Suivante">›</button>
   </nav>
  </div>`);
  const ecran = lecture.querySelector('.lecture-ecran');
@@ -63,8 +89,22 @@ export default async function render(el, apri){
   const catalogue = conteneur.querySelector('#mesure-indicateurs-echelles');
   if(catalogue) ajouterDiapo(ecran, diapositives, catalogue);
  }
+ const jeu = document.createElement('div');
+ afficherJeu(jeu,apri);
+ ajouterDiapo(ecran,diapositives,jeu,'cadre-lecture-tester');
+
+ const documentReference = apri.h('<div class="cad-reference-diapo"><p>Chargement…</p></div>');
+ ajouterDiapo(ecran,diapositives,documentReference,'cadre-lecture-document');
+ let reference;
  el.replaceChildren(styleFeuillet, styles, lecture);
- piloter(lecture, ecran, diapositives);
+ piloter(lecture, ecran, diapositives, diapo=>{
+  if(diapo.id==='cadre-lecture-document' && !reference){
+   reference = afficherReference(documentReference,apri).catch(erreur=>{
+    console.error(erreur);
+    documentReference.textContent = 'Impossible de charger le document de référence.';
+   });
+  }
+ });
  await attente;
 }
 
@@ -78,11 +118,11 @@ function ajouterDiapo(ecran, diapositives, contenu, id){
  ecran.append(diapo);
 }
 
-function piloter(lecture, ecran, diapositives){
+function piloter(lecture, ecran, diapositives, aLouverture){
  const precedent = lecture.querySelector('[data-direction="-1"]');
  const suivant = lecture.querySelector('[data-direction="1"]');
- const titre = lecture.querySelector('.lecture-position strong');
- const position = lecture.querySelector('.lecture-position span');
+ const progression = lecture.querySelector('.lecture-progress');
+ progression.max = diapositives.length;
  let enCours = -1;
  function ouvrir(index, animer = true){
   if(index<0 || index>=diapositives.length || index===enCours) return;
@@ -95,8 +135,8 @@ function piloter(lecture, ecran, diapositives){
   nouvelle.hidden = false;
   ecran.scrollTop = 0;
   enCours = index;
-  titre.textContent = nouvelle.querySelector('h2').textContent;
-  position.textContent = (index+1)+' / '+diapositives.length;
+  progression.value = index+1;
+  aLouverture(nouvelle);
   precedent.disabled = index===0;
   suivant.disabled = index===diapositives.length-1;
  }
