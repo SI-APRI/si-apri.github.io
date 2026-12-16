@@ -28,18 +28,32 @@ function hauteurChenal(c,t){
  return c.hauteurAval + c.creusement*((c.tAval-t)/(c.tAval-c.tAmont))**1.25;
 }
 
-const amontOuest = chenal(-.80,.07,.32,.39);
-const amontEst = chenal(.79,.08,.43,.46);
-const milieuOuest = chenal(-.88,.34,.65,.46);
-const avalEst = chenal(.86,.61,.82,.39);
-const avalOuest = chenal(-.80,.69,.91,.43);
-const affluents = [amontOuest,amontEst,milieuOuest,avalEst,avalOuest];
+const amontOuest = chenal(-.76,.092,.42,.40);
+const amontEst = chenal(.81,.12,.50,.44);
+const milieuOuest = chenal(-.83,.47,.73,.42);
+const avalEst = chenal(.76,.61,.86,.36);
+const affluents = [amontOuest,amontEst,milieuOuest,avalEst];
 const ruisselets = [
- chenal(-.87,.12,.18,.14,amontOuest),
- chenal(.91,.18,.27,.13,amontEst),
- chenal(-.81,.46,.54,.10,milieuOuest)
+ chenal(-.82,.15,.24,.13,amontOuest),
+ chenal(.91,.20,.32,.10,amontEst)
 ];
 const reseau = [...affluents,...ruisselets];
+const communautes = [
+ {u:-.37,t:.475,orientation:-1},
+ {u:.46,t:.875,orientation:1}
+];
+const semis = [
+ {u:-.88,t:.23,l:.19,h:.13},
+ {u:.68,t:.35,l:.21,h:.13}
+];
+const champs = [
+ {u:-.56,t:.12,l:.18,h:.10},{u:-.53,t:.60,l:.15,h:.12},
+ {u:-.59,t:.77,l:.18,h:.13},{u:.34,t:.13,l:.20,h:.12},
+ {u:.33,t:.62,l:.16,h:.10},{u:.69,t:.76,l:.13,h:.10}
+];
+const replatsAlluviaux = [
+ {u:-.19,t:.76,l:.10,h:.15},{u:.09,t:.89,l:.12,h:.08}
+];
 
 function terrainNaturel(u,t){
  const fond = .08+.21*(1-t);
@@ -59,6 +73,13 @@ const terrasses = {interieur:.29,exterieur:.57,amont:.39,aval:.56,nombre:4};
 
 function relief(u,t){
  const naturel = terrainNaturel(u,t);
+ for(const site of communautes){
+  const distance = Math.max(Math.abs(u-site.u)/.12,Math.abs(t-site.t)/.10);
+  if(distance<1){
+   const raccord = Math.min(1,(1-distance)*3);
+   return naturel+(terrainNaturel(site.u,site.t)-naturel)*raccord;
+  }
+ }
  const {interieur,exterieur,amont,aval,nombre} = terrasses;
  if(u<=interieur || u>=exterieur || t<=amont || t>=aval) return naturel;
  const pas = (exterieur-interieur)/nombre;
@@ -115,34 +136,40 @@ function tranche(f){
  return chemin(profil((i)=>f(i)).concat(profil((i)=>f(1-i,-.22))))+'Z';
 }
 
-function ruisseau(trace,largeur,fin=.98){
- const points = profil(trace,44);
- return `<path d="${chemin(points.slice(0,Math.ceil(points.length*fin)))}" fill="none" stroke="#4c8fb1" stroke-width="${largeur}" stroke-linecap="round"/>`;
+function rubanEau(trace,largeur){
+ const bord = (k,sens)=>{
+  const [u,t] = trace(k);
+  const surface = relief(u,t)+.003;
+  return projeter(u+sens*largeur(k),t,surface);
+ };
+ const forme = chemin(profil(k=>bord(k,1),54).concat(profil(k=>bord(1-k,-1),54)));
+ return `<path d="${forme}Z" fill="#568faf" stroke="#406f8c" stroke-width=".45" stroke-linejoin="round"/>`;
 }
 
 function dessinerReseau(){
  const voie = c=>k=>{
   const t = c.tAmont+(c.tAval-c.tAmont)*k;
-  return projeter(positionChenal(c,t),t);
+  return [positionChenal(c,t),t];
  };
+ const principale = k=>[0,.17+.83*k];
  return [
-  ...ruisselets.map(c=>ruisseau(voie(c),1.5,1)),
-  ...affluents.map(c=>ruisseau(voie(c),2.7,1)),
-  ruisseau(k=>projeter(0,.12+.88*k),3.1,1),
-  ruisseau(k=>projeter(0,.42+.58*k),4.5,1),
-  ruisseau(k=>projeter(0,.66+.34*k),6,1),
-  ruisseau(k=>projeter(0,.82+.18*k),8.2,1)
+  ...ruisselets.map(c=>rubanEau(voie(c),k=>.002+.003*k)),
+  ...affluents.map(c=>rubanEau(voie(c),k=>.002+.009*k)),
+  rubanEau(principale,k=>.006+.022*k**1.4),
+  `<path d="${chemin(profil(k=>{const t=.59+.41*k;return projeter(-.005,t,relief(0,t)+.005);}))}" fill="none" stroke="#97c1d5" stroke-width="1" opacity=".8"/>`
  ].join('');
 }
 
-function hameau(u,t,orientation){
+function hameau({u,t,orientation}){
  const maisons = [[-.075,-.055],[-.030,-.068],[.016,-.048],[.045,-.020],[-.059,.010],[-.013,.017],[.041,.039]];
  const voie = chemin(profil(k=>projeter(u+orientation*(.07-.14*k),t-.058+.11*k),14));
  const batiments = maisons.map(([du,dt],i)=>{
   const [x,y] = projeter(u+du*orientation,t+dt);
   return {y,svg:`<use href="#bassin-maison" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${i===2 ? 1.1 : .83})"/>`};
  });
- return `<path d="${voie}" fill="none" stroke="#ede1c5" stroke-width="3" stroke-linecap="round"/>`+
+ const replat = formeParcelle(u-.096,t-.081,.181,.15);
+ return `<path d="${replat}" fill="#c9bd9f" stroke="#a59b83" stroke-width=".75"/>
+  <path d="${voie}" fill="none" stroke="#f1e8d5" stroke-width="3" stroke-linecap="round"/>`+
   batiments.sort((a,b)=>a.y-b.y).map(({svg})=>svg).join('');
 }
 
@@ -153,7 +180,7 @@ function vegetation(){
    for(let j=0;j<4;j++){
     const u = cote*(.66+.076*j+.026*Math.sin(6*i+j));
     const t = .08+i*.073+.017*Math.cos(4*i+6*j);
-    if((i*11+j*19)%7===2) continue;
+    if((i*11+j*19)%7===2 || semis.some(p=>u>=p.u-.025 && u<=p.u+p.l+.04 && t>=p.t-.015 && t<=p.t+p.h+.02)) continue;
     const [x,y] = projeter(u,t);
     const taille = .61+.12*Math.cos(i*6+j*3)+.08*j;
     arbres.push({y,svg:`<use href="#bassin-arbre" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${taille.toFixed(2)})"/>`});
@@ -174,19 +201,17 @@ function formeParcelle(u,t,largeur,longueur){
 }
 
 function parcelles(){
- const champs = [
-  {u:-.57,t:.14,l:.20,h:.12}, {u:-.52,t:.34,l:.24,h:.16},
-  {u:-.46,t:.61,l:.19,h:.12}, {u:-.59,t:.77,l:.20,h:.13},
-  {u:.34,t:.13,l:.20,h:.13}, {u:.29,t:.65,l:.23,h:.15}
- ];
- const replatsAlluviaux = [
-  {u:-.19,t:.74,l:.11,h:.18},{u:.065,t:.79,l:.12,h:.15}
- ];
- return [...champs,...replatsAlluviaux].map(({u,t,l,h},i)=>{
-  const couleur = i<champs.length ? '#c7a76a' : '#d7c388';
+ return [...champs,...replatsAlluviaux,...semis].map(({u,t,l,h},i)=>{
+  const estSemis = i>=champs.length+replatsAlluviaux.length;
+  const couleur = estSemis ? '#c8ae86' : i<champs.length ? '#c7a76a' : '#d7c388';
   const rangees = profil(k=>chemin(profil(j=>projeter(u+(j*.88+.06)*l+.12*k*l,t+(.10+k*.80)*h),10)),6);
+  const pousses = estSemis ? [0.20,.40,.60,.80].flatMap(a=>[0.2,.4,.6,.8].map(b=>{
+   const [x,y]=projeter(u+(a+.12*b)*l,t+b*h);
+   return `<path d="M${x-2} ${y-2}l2 2 2-3" stroke="#3e6848" fill="none" stroke-width="1" stroke-linecap="round"/>`;
+  })).join('') : '';
   return `<path d="${formeParcelle(u,t,l,h)}" fill="${couleur}" stroke="#8b754f" stroke-width=".8"/>
-   <path d="${rangees.join(' ')}" fill="none" stroke="#896d45" stroke-opacity=".70" stroke-width=".65"/>`;
+   <path d="${rangees.join(' ')}" fill="none" stroke="#896d45" stroke-opacity=".70" stroke-width=".65"/>
+   ${pousses}`;
  }).join('');
 }
 
@@ -205,30 +230,26 @@ function dessinerTerrasses(){
 }
 
 function nommer([x,y],lx,ly,nom,gauche){
- const coude = gauche ? lx+99 : lx-15;
- return `<path d="M${x} ${y} L${coude} ${ly-5} H${gauche ? lx+86 : lx-8}" stroke="#536572" stroke-width="1.2" fill="none"/>
+ const bord = gauche ? lx+nom.length*7.2+5 : lx-7;
+ const coude = bord+(gauche ? 10 : -10);
+ return `<path d="M${x} ${y} L${coude} ${ly-5} H${bord}" stroke="#536572" stroke-width="1.2" fill="none"/>
  <text x="${lx}" y="${ly}" class="bassin-legende-forte">${nom}</text>`;
 }
 
 export function blocBassin(){
- const riveA = projeter(-.31,.48), riveB = projeter(.31,.77);
- const liaisonA = projeter(-.25,.50), liaisonB = projeter(.25,.75);
+ const [riveA,riveB] = communautes.map(({u,t})=>projeter(u,t));
  const exutoire = projeter(0,1);
- const lien = `M${liaisonA.join(' ')} Q354 268 ${liaisonB.join(' ')}`;
  const limite = chemin(profil(i=>projeter(2*i-1,.56+.10*Math.sin(i*4.7))));
  const devant = (i,z)=>projeter(-1+2*i,1,z);
  const droite = (i,z)=>projeter(1,i,z);
  return `<figure class="diagram paysage-schema bassin-relief">
   <svg viewBox="0 0 690 451" role="img" aria-labelledby="bassin-titre bassin-description">
    <title id="bassin-titre">Le paysage fonctionnel d’un bassin versant en trois dimensions</title>
-   <desc id="bassin-description">Les unités de relief se retrouvent sur les deux rives. Des champs suivent la pente, des terrasses aménagées forment quelques replats et des cultures occupent une partie du fond alluvial. Les ruisseaux des vallons convergent vers des affluents puis vers la rivière principale, qui s’élargit jusqu’à l’exutoire. Les communautés sont représentées par des groupes de maisons. Une limite communale traverse le bassin. Les deux hameaux partagent les usages de l’eau.</desc>
+   <desc id="bassin-description">Les unités de relief se retrouvent sur les deux rives. Des champs suivent la pente, des terrasses aménagées forment quelques replats et des cultures occupent une partie du fond alluvial. Les ruisseaux des vallons convergent vers des affluents puis vers la rivière principale, qui s’élargit jusqu’à l’exutoire. Les communautés sont représentées par des groupes de maisons. Une limite communale traverse le bassin. Des parcelles de semis occupent aussi la partie haute des versants.</desc>
    <defs>
     <linearGradient id="bassin-sol" x2="0" y2="1">
      <stop stop-color="#bdac93"/><stop offset="1" stop-color="#8f806e"/>
     </linearGradient>
-    <marker id="bassin-cooperation" markerWidth="8" markerHeight="8" refX="6.2" refY="4" orient="auto-start-reverse">
-     <path d="M0 0 8 4 0 8Z" fill="#224e6e"/>
-    </marker>
     <g id="bassin-maison" stroke-linejoin="round">
      <path d="M-8 0 2 4 10-1 0-4Z" fill="#4b483a" opacity=".32"/>
      <path d="M-7-2V-8L1-5V2Z" fill="#efe2c6" stroke="#745642" stroke-width=".7"/>
@@ -256,15 +277,13 @@ export function blocBassin(){
    ${vegetation()}
    <path d="${limite}" stroke="#fff" stroke-width="3.7" stroke-dasharray="5 5" fill="none"/>
    <path d="${limite}" stroke="#45424a" stroke-width="1.6" stroke-dasharray="5 5" fill="none"/>
-   <path d="${lien}" stroke="#fff" stroke-width="6" fill="none"/>
-   <path d="${lien}" stroke="#224e6e" stroke-width="2.2" fill="none" marker-start="url(#bassin-cooperation)" marker-end="url(#bassin-cooperation)"/>
-   ${hameau(-.31,.48,-1)}
-   ${hameau(.31,.77,1)}
-   ${nommer(riveA,22,122,'Hameau amont',true)}
-   ${nommer(riveB,537,322,'Hameau aval',false)}
+   ${communautes.map(hameau).join('')}
+   ${nommer(riveA,24,192,'Communauté A',true)}
+   ${nommer(riveB,523,330,'Communauté B',false)}
+   ${nommer(projeter(-.78,.28),19,99,'Semis en haut de versant',true)}
    ${nommer(exutoire,182,358,'Exutoire',true)}
    ${nommer(projeter(.55,.45),529,198,'Terrasses aménagées',false)}
-   ${nommer(projeter(0,.92),66,308,'Rivière principale',true)}
+   ${nommer(projeter(0,.82),65,307,'Rivière principale',true)}
    ${nommer(projeter(positionChenal(amontEst,.21),.21),528,103,'Affluent',false)}
    <path d="M34 405H654" stroke="#d9e3e9"/>
    <g font-size="15">
@@ -272,8 +291,7 @@ export function blocBassin(){
     <rect x="218" y="418" width="16" height="10" rx="1" fill="#baa369"/><text x="242" y="428">Cultures sur pente</text>
     <rect x="438" y="418" width="16" height="10" rx="1" fill="#a0bc9b"/><text x="462" y="428">Fond alluvial inondable</text>
     <path d="M35 444H56" stroke="#45424a" stroke-width="1.7" stroke-dasharray="4 4"/><text x="65" y="449">Limite communale</text>
-    <path d="M318 444H347" stroke="#224e6e" stroke-width="1.7" marker-start="url(#bassin-cooperation)" marker-end="url(#bassin-cooperation)"/>
-    <text x="361" y="449" font-weight="650">Usages de l’eau et règles partagées</text>
+    <path d="M318 444H347" stroke="#568faf" stroke-width="3"/><text x="361" y="449">Réseau hydrographique</text>
    </g>
   </svg>
   <figcaption>Schéma de principe. Usages documentés à <a href="https://www.alimenterre.org/system/files/inline-files/Agrisud_Guide_Agroecologie_2020.pdf#page=49" target="_blank" rel="noopener noreferrer">Limbé</a> et dans le <a href="https://www.haitilibre.com/docs/UNDP-HT-EdudeMycroHydroElectricite_Ravine-du-Sud_Saut-Mathurine-Part_2-20150201.pdf#page=50" target="_blank" rel="noopener noreferrer">bassin de la Ravine du Sud</a>.</figcaption>
