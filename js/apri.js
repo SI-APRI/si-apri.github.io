@@ -161,7 +161,7 @@ export const apri = {
 };
 window.apri = apri;
 
-const importerSection = id => import(`./${id}.js${id==='cadre' ? '?v=cadre-diapositives-compactes' : ''}`);
+const importerSection = id => import(`./${id}.js${id==='cadre' ? '?v=cadre-diapositives-final' : ''}`);
 
 async function dessiner(id){
  const r = rendus.get(id); if(!r) return;
