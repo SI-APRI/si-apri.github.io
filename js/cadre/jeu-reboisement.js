@@ -28,8 +28,8 @@ const seuil = .02;
 
 export function afficherJeu(el, apri){
  const jeu = apri.h(`<div class="cad-jeu">
+  <h2 class="lecture-titre">Tester le concept</h2>
   <div class="cad-jeu-reglages">
-   <h2>Tester le concept</h2>
    <small>Simulation exploratoire · Reboisement</small>
    <div class="cad-jeu-leviers" role="group" aria-label="Leviers du système">
     ${leviers.map(({nom,initial})=>`<div><label>${nom}<span aria-hidden="true">${initial}</span><input type="range" min="0" max="100" step="5" value="${initial}"></label></div>`).join('')}
