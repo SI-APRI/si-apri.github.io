@@ -1,14 +1,29 @@
 const foret = [104,139,112];
-const culture = [186,163,105];
+const versantMixte = [157,160,114];
 const plaine = [160,188,155];
 
-function relief(u,t){
+function terrainNaturel(u,t){
  const versant = Math.sign(u);
  const distance = Math.abs(u);
  const crete = .70+.065*Math.sin(7*t+2*versant);
  const coteau = Math.exp(-((distance-crete)**2)/.11)*(1-Math.exp(-(distance**2)/.13));
  const collines = 1+.20*Math.cos(7.5*t+1.4*versant)+.12*Math.sin(16*t-2*versant);
  return .08+.21*(1-t)+.74*coteau*collines;
+}
+
+const terrasses = {interieur:.29,exterieur:.57,amont:.39,aval:.56,nombre:4};
+
+function relief(u,t){
+ const naturel = terrainNaturel(u,t);
+ const {interieur,exterieur,amont,aval,nombre} = terrasses;
+ if(u<=interieur || u>=exterieur || t<=amont || t>=aval) return naturel;
+ const pas = (exterieur-interieur)/nombre;
+ const bord = interieur+Math.floor((u-interieur)/pas)*pas;
+ const niveau = (u-bord)/pas;
+ // Replat puis talus, avec un raccord progressif au versant hors des parcelles.
+ const replat = bord+pas*(.31+.69*Math.max(0,(niveau-.72)/.28));
+ const raccord = Math.min(1,(t-amont)/.028,(aval-t)/.028,(u-interieur)/.03,(exterieur-u)/.03);
+ return naturel+(terrainNaturel(replat,t)-naturel)*raccord;
 }
 
 function projeter(u,t,altitude=relief(u,t)){
@@ -25,7 +40,7 @@ function profil(f,n=40){
 
 function teinte(u,t){
  const distance = Math.abs(u);
- const base = distance>.61 ? foret : distance>.21 ? culture : plaine;
+ const base = distance>.61 ? foret : distance>.21 ? versantMixte : plaine;
  const penteX = (relief(u+.02,t)-relief(u-.02,t))/.04;
  const penteY = (relief(u,t+.02)-relief(u,t-.02))/.04;
  const ombre = 22*Math.tanh(.75*penteX+.25*penteY);
@@ -78,17 +93,45 @@ function vegetation(){
  return arbres.sort((a,b)=>a.y-b.y).map(({svg})=>svg).join('');
 }
 
+function formeParcelle(u,t,largeur,longueur){
+ const sommet = (a,b)=>projeter(u+a*largeur+.12*b*largeur,t+b*longueur);
+ return chemin([
+  ...profil(i=>sommet(i,0),12),
+  ...profil(i=>sommet(1,i),8),
+  ...profil(i=>sommet(1-i,1),12),
+  ...profil(i=>sommet(0,1-i),8)
+ ])+'Z';
+}
+
 function parcelles(){
- const traits = [];
- for(const cote of [-1,1]){
-  for(let i=0;i<13;i++){
-   const t = .13+.062*i;
-   const u0 = cote*(.27+.03*Math.sin(8*i));
-   const u1 = cote*(.55+.035*Math.cos(5*i));
-   traits.push(chemin(profil(k=>projeter(u0+(u1-u0)*k,t+.026*k),12)));
-  }
- }
- return traits.map(trace=>`<path d="${trace}"/>`).join('');
+ const champs = [
+  {u:-.57,t:.14,l:.20,h:.12}, {u:-.52,t:.34,l:.24,h:.16},
+  {u:-.46,t:.61,l:.19,h:.12}, {u:-.59,t:.77,l:.20,h:.13},
+  {u:.34,t:.13,l:.20,h:.13}, {u:.29,t:.65,l:.23,h:.15}
+ ];
+ const replatsAlluviaux = [
+  {u:-.19,t:.74,l:.11,h:.18},{u:.065,t:.79,l:.12,h:.15}
+ ];
+ return [...champs,...replatsAlluviaux].map(({u,t,l,h},i)=>{
+  const couleur = i<champs.length ? '#c7a76a' : '#d7c388';
+  const rangees = profil(k=>chemin(profil(j=>projeter(u+(j*.88+.06)*l+.12*k*l,t+(.10+k*.80)*h),10)),6);
+  return `<path d="${formeParcelle(u,t,l,h)}" fill="${couleur}" stroke="#8b754f" stroke-width=".8"/>
+   <path d="${rangees.join(' ')}" fill="none" stroke="#896d45" stroke-opacity=".70" stroke-width=".65"/>`;
+ }).join('');
+}
+
+function dessinerTerrasses(){
+ const {interieur,exterieur,amont,aval,nombre} = terrasses;
+ const pas = (exterieur-interieur)/nombre;
+ return Array.from({length:nombre},(_,i)=>{
+  const u = interieur+i*pas+.007;
+  const t = amont+.016+i*.006;
+  const h = aval-t-.009;
+  const trace = formeParcelle(u,t,pas*.59,h);
+  const talus = chemin(profil(k=>projeter(u+pas*.56,t+k*h),14));
+  return `<path d="${trace}" fill="#e0bd77" stroke="#9f7a43" stroke-width=".75"/>
+   <path d="${talus}" stroke="#755d39" stroke-width="2.1" fill="none"/>`;
+ }).join('');
 }
 
 function nommer([x,y],lx,ly,nom,gauche){
@@ -107,7 +150,7 @@ export function blocBassin(){
  return `<figure class="diagram paysage-schema bassin-relief">
   <svg viewBox="0 0 690 451" role="img" aria-labelledby="bassin-titre bassin-description">
    <title id="bassin-titre">Le paysage fonctionnel d’un bassin versant en trois dimensions</title>
-   <desc id="bassin-description">Des versants boisés, des terrasses cultivées et des plaines inondables se répètent sur les deux rives. Les affluents rejoignent la rivière qui s’écoule vers l’exutoire. Une limite communale traverse le bassin. Les deux communautés sont liées par les usages de l’eau et leurs règles communes.</desc>
+   <desc id="bassin-description">Les unités de relief se retrouvent sur les deux rives. Des champs suivent la pente, des terrasses aménagées forment quelques replats et des cultures occupent une partie du fond alluvial. Les affluents rejoignent la rivière qui s’écoule vers l’exutoire. Une limite communale traverse le bassin. Les deux communautés sont liées par les usages de l’eau et leurs règles communes.</desc>
    <defs>
     <linearGradient id="bassin-sol" x2="0" y2="1">
      <stop stop-color="#bdac93"/><stop offset="1" stop-color="#8f806e"/>
@@ -129,7 +172,8 @@ export function blocBassin(){
    <path d="${tranche(devant)}" fill="url(#bassin-sol)" stroke="#796d5c" stroke-width="1"/>
    <path d="${chemin(profil(i=>devant(i,-.15)))} ${chemin(profil(i=>droite(i,-.15)))}" fill="none" stroke="#d4c4af" stroke-width="1" opacity=".65"/>
    ${maillage()}
-   <g fill="none" stroke="#806b42" stroke-width="1" stroke-opacity=".62">${parcelles()}</g>
+   ${parcelles()}
+   ${dessinerTerrasses()}
    ${ruisseau(i=>projeter(0,.09+.91*i),5.2)}
    ${ruisseau(i=>projeter(-.77*(1-i),.17+.24*i),2.4)}
    ${ruisseau(i=>projeter(.78*(1-i),.12+.40*i),2.3)}
@@ -143,16 +187,18 @@ export function blocBassin(){
    ${nommer(riveB,524,316,'Communauté B',false)}
    ${liensCommunautes(riveA,riveB)}
    ${nommer(exutoire,182,358,'Exutoire',true)}
+   ${nommer(projeter(.55,.45),528,203,'Terrasses aménagées',false)}
    <path d="M34 405H654" stroke="#d9e3e9"/>
    <g font-size="15">
     <rect x="35" y="418" width="16" height="10" rx="1" fill="#688b70"/><text x="59" y="428">Versants boisés</text>
-    <rect x="218" y="418" width="16" height="10" rx="1" fill="#baa369"/><text x="242" y="428">Terrasses cultivées</text>
-    <rect x="438" y="418" width="16" height="10" rx="1" fill="#a0bc9b"/><text x="462" y="428">Plaines inondables</text>
+    <rect x="218" y="418" width="16" height="10" rx="1" fill="#baa369"/><text x="242" y="428">Cultures sur pente</text>
+    <rect x="438" y="418" width="16" height="10" rx="1" fill="#a0bc9b"/><text x="462" y="428">Fond alluvial inondable</text>
     <path d="M35 444H56" stroke="#45424a" stroke-width="1.7" stroke-dasharray="4 4"/><text x="65" y="449">Limite communale</text>
     <path d="M318 444H347" stroke="#224e6e" stroke-width="1.7" marker-start="url(#bassin-cooperation)" marker-end="url(#bassin-cooperation)"/>
     <text x="361" y="449" font-weight="650">Usages de l’eau et règles partagées</text>
    </g>
   </svg>
+  <figcaption>Schéma de principe. Usages documentés à <a href="https://www.alimenterre.org/system/files/inline-files/Agrisud_Guide_Agroecologie_2020.pdf#page=49" target="_blank" rel="noopener noreferrer">Limbé</a> et dans le <a href="https://www.haitilibre.com/docs/UNDP-HT-EdudeMycroHydroElectricite_Ravine-du-Sud_Saut-Mathurine-Part_2-20150201.pdf#page=50" target="_blank" rel="noopener noreferrer">bassin de la Ravine du Sud</a>.</figcaption>
  </figure>`;
 }
 
