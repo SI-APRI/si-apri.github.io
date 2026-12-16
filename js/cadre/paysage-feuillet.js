@@ -1,12 +1,12 @@
 import {rendreFeuillet} from './feuillet.js';
-import {blocBassin} from './paysage-relief.js?v=vallee-dessinee';
+import {blocBassin} from './paysage-relief.js?v=relief-deux-rives';
 
 const contenu = `
 <section class="spread" data-ouverture data-page="paysage">
  <div class="copy">
   <h2>À l’échelle du paysage</h2>
   <p><strong>Paysage physique.</strong> Les ruisseaux convergent vers l’exutoire. Des versants cultivés ou boisés et des terres alluviales se retrouvent sur les deux rives.</p>
-  <p><strong>Paysage administratif.</strong> La limite entre les deux communes traverse le bassin.</p>
+  <p><strong>Paysage administratif.</strong> Dans cet exemple, la rivière principale sert de limite entre les deux communes.</p>
   <p><strong>Paysage fonctionnel.</strong> Les communautés habitent des replats, cultivent les versants et les fonds de vallée, et partagent l’eau du même bassin.</p>
  </div>
  ${blocBassin()}
