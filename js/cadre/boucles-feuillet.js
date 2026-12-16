@@ -46,23 +46,44 @@ const contenu = `
  ${degradation}
 </section>
 <section class="spread" data-page="seuils">
- <div class="copy"><h2>Quand le paysage bascule</h2><p>La bille représente l’état du paysage. Un choc modéré la déplace dans son bol. Si elle franchit le rebord, elle peut retomber dans un autre bol et s’y stabiliser.</p><p>Une forêt très éclaircie peut ainsi passer à un état durablement dégradé si un choc compromet la repousse. Le retour de conditions favorables peut alors ne plus suffire à rétablir le couvert.</p></div>
+ <div class="copy">
+  <h2>Quand le paysage bascule</h2>
+  <p>La bille représente l’état du <strong>même système paysager</strong>. Tant qu’elle reste dans son bol, le paysage peut retrouver son mode de fonctionnement après un choc.</p>
+  <p>Quand la résilience s’affaiblit, le bol peut se rétrécir et devenir moins profond. Le <strong>même choc</strong> peut alors faire franchir le rebord à la bille et entraîner le paysage vers un autre régime.</p>
+ </div>
  <figure class="diagram paysage-schema">
-  <svg viewBox="0 0 560 262" role="img" aria-labelledby="bascule-titre bascule-description">
-   <title id="bascule-titre">Une bille franchit le seuil entre deux bols</title>
-   <desc id="bascule-description">La bille quitte le bassin du paysage boisé après un choc et se stabilise dans le bassin du paysage dégradé.</desc>
-   <defs><marker id="pointe-bascule" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8z" fill="var(--bleu)"/></marker></defs>
-   <path d="M22 65 C63 65 67 174 148 174 S227 90 280 90 S342 174 418 174 S498 67 538 67 V205 H22Z" fill="#eef5fa"/>
-   <path d="M22 65 C63 65 67 174 148 174 S227 90 280 90 S342 174 418 174 S498 67 538 67" fill="none" stroke="var(--bleu)" stroke-width="2.5"/>
-   <path d="M280 89V62" stroke="var(--texte-doux)" stroke-dasharray="4 4"/>
-   <path d="M160 149 C212 71 243 60 280 69 S360 150 402 157" fill="none" stroke="var(--bleu)" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#pointe-bascule)"/>
-   <circle cx="148" cy="163" r="10" fill="#fff" stroke="var(--bleu)" stroke-width="2"/>
-   <circle cx="418" cy="163" r="10" fill="var(--bleu)"/>
-   <g text-anchor="middle">
-    <text x="280" y="52">Seuil de basculement</text>
-    <text x="190" y="96">Choc</text>
-    <text x="148" y="229">Paysage boisé</text>
-    <text x="418" y="229">Paysage dégradé</text>
+  <svg viewBox="0 0 620 248" role="img" aria-labelledby="bascule-titre bascule-description">
+   <title id="bascule-titre">Le même choc dans un système paysager plus ou moins résilient</title>
+   <desc id="bascule-description">À gauche, la bille se déplace sans franchir le seuil du bassin d’attraction. À droite, le bassin initial est plus étroit et moins profond. Le même déplacement franchit le seuil et la bille rejoint un autre bassin.</desc>
+   <defs>
+    <marker id="pointe-bascule" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 7 3.5 0 7z" fill="var(--bleu)"/></marker>
+   </defs>
+   <path d="M310 40V216" stroke="var(--filet)"/>
+   <g transform="translate(8 0)">
+    <path d="M13 79C25 79 28 176 68 176S127 96 167 96 206 176 239 176 266 97 286 88V202H13Z" fill="#eef5fa"/>
+    <path d="M13 79C25 79 28 176 68 176S127 96 167 96 206 176 239 176 266 97 286 88" class="fleche-schema" style="stroke-width:2.5"/>
+    <path d="M167 95V74" stroke="var(--texte-doux)" stroke-dasharray="3 3"/>
+    <path d="M78 164Q103 117 135 112" fill="none" stroke="var(--bleu)" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#pointe-bascule)"/>
+    <circle cx="68" cy="168" r="8" fill="white" stroke="var(--bleu)" stroke-width="2"/>
+    <g text-anchor="middle">
+     <text x="150" y="30" font-weight="600" font-size="19">Résilience plus élevée</text>
+     <text x="167" y="66" font-size="15">Seuil</text>
+     <text x="150" y="225" font-size="17">Retour au régime initial</text>
+    </g>
+   </g>
+   <g transform="translate(322 0)">
+    <path d="M22 94C36 98 41 140 68 140S93 112 111 112 163 176 207 176 263 97 285 88V202H22Z" fill="#eef5fa"/>
+    <path d="M22 94C36 98 41 140 68 140S93 112 111 112 163 176 207 176 263 97 285 88" class="fleche-schema" style="stroke-width:2.5"/>
+    <path d="M111 111V74" stroke="var(--texte-doux)" stroke-dasharray="3 3"/>
+    <path d="M78 128Q103 81 135 76" fill="none" stroke="var(--bleu)" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#pointe-bascule)"/>
+    <path d="M138 83Q170 127 195 161" fill="none" stroke="var(--bleu)" stroke-width="1.5" marker-end="url(#pointe-bascule)"/>
+    <circle cx="68" cy="132" r="8" fill="white" stroke="var(--bleu)" stroke-width="2"/>
+    <circle cx="207" cy="168" r="8" fill="var(--bleu)"/>
+    <g text-anchor="middle">
+     <text x="150" y="30" font-weight="600" font-size="19">Résilience affaiblie</text>
+     <text x="111" y="66" font-size="15">Seuil</text>
+     <text x="150" y="225" font-size="17">Passage à un autre régime</text>
+    </g>
    </g>
   </svg>
   <figcaption>Schéma conceptuel d’après <a href="https://ecologyandsociety.org/vol9/iss2/art5/" target="_blank" rel="noopener noreferrer">Walker, Holling, Carpenter et Kinzig (2004)</a>.</figcaption>
