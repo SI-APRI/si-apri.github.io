@@ -1,4 +1,4 @@
-import {afficherJeu} from './jeu-reboisement.js?v=equilibre';
+import {afficherJeu} from './jeu-reboisement.js?v=equilibre-reseau';
 import afficherReference from './document.js?v=janvier-2026';
 import afficherMesure from './mesure-feuillet.js?v=capacites';
 import afficherPaysages from './paysage-feuillet.js?v=schemas';
@@ -49,7 +49,7 @@ export default async function render(el, apri){
    display:grid;grid-template-columns:minmax(0,290px) minmax(0,470px);gap:clamp(16px,5vw,72px);
    align-items:center;justify-content:center;max-width:980px;margin:auto;padding:12px clamp(4px,2vw,24px)
   }
-  #cadre .cad-jeu h2{font-size:clamp(25px,3vw,38px);font-weight:500;line-height:1.1;margin:0 0 5px}
+  #cadre .cad-jeu h2{font-size:clamp(25px,3vw,34px);font-weight:500;line-height:1.1;margin:0 0 5px}
   #cadre .cad-jeu small{color:var(--texte-doux);font-size:13px}
   #cadre .cad-jeu-leviers{display:grid;gap:7px;margin:14px 0}
   #cadre .cad-jeu-leviers label{display:block;color:var(--texte);font-size:13px;font-weight:500}

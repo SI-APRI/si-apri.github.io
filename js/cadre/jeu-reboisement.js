@@ -1,9 +1,9 @@
 const facteurs = {
  foret:{nom:'Couvert forestier',x:245,y:72,etiquette:18},
- sols:{nom:'Protection des sols',x:100,y:179,etiquette:126},
+ sols:{nom:'Protection des sols',x:100,y:179,etiquette:116,etiquetteX:82},
  revenus:{nom:'Revenus des ménages',x:139,y:310,etiquette:365},
  bois:{nom:'Prélèvements de bois',x:368,y:310,etiquette:365},
- regeneration:{nom:'Régénération',x:394,y:179,etiquette:126}
+ regeneration:{nom:'Régénération',x:394,y:179,etiquette:116,etiquetteX:421}
 };
 
 const relations = [
@@ -46,7 +46,7 @@ export function afficherJeu(el, apri){
     ${relations.map(([, ,signe])=>`<g><path fill="none" marker-end="url(#pointe-jeu-boucle)"/><text dominant-baseline="central">${signe}</text></g>`).join('')}
    </g>
    <g class="cad-jeu-facteurs">
-    ${Object.entries(facteurs).map(([id,{nom,x,y,etiquette}])=>`<g data-facteur="${id}"><circle cx="${x}" cy="${y}" r="23"/><text class="cad-jeu-valeur" x="${x}" y="${y}" dominant-baseline="central"></text><text x="${x}" y="${etiquette}">${nom}</text></g>`).join('')}
+    ${Object.entries(facteurs).map(([id,{nom,x,y,etiquette,etiquetteX=x}])=>`<g data-facteur="${id}"><circle cx="${x}" cy="${y}" r="23"/><text class="cad-jeu-valeur" x="${x}" y="${y}" dominant-baseline="central"></text><text x="${etiquetteX}" y="${etiquette}">${nom}</text></g>`).join('')}
    </g>
   </svg>
  </div>`);
