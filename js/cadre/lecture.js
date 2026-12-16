@@ -1,8 +1,8 @@
 import {afficherJeu} from './jeu-reboisement.js?v=feuillet-compact';
 import afficherReference from './document.js?v=janvier-2026';
 import afficherMesure from './mesure-feuillet.js?v=mise-en-page';
-import afficherPaysages from './paysage-feuillet.js?v=schemas';
-import afficherBoucles from './boucles-feuillet.js?v=feuillet-compact';
+import afficherPaysages from './paysage-feuillet.js?v=boucles-et-seuil';
+import afficherBoucles from './boucles-feuillet.js?v=boucles-et-seuil';
 
 export default async function render(el, apri){
  const styles = document.createElement('style');
